@@ -83,8 +83,8 @@ function Start-WinUtilUserInterface {
         Invoke-WinutilThemeChange -theme $sync.preferences.theme
     }
 
-    # No tab content is built before first paint. Invoke-WPFTab builds whichever tab it
-    # activates, and ContentRendered activates the default one.
+    # Tab content is built when its tab is activated: the default tab just before the window is
+    # shown, the others when they are opened or warmed up.
     $sync.InitializedTabs = @{}
 
     #===========================================================================
@@ -375,7 +375,7 @@ function Start-WinUtilUserInterface {
         $sync["Form"].MaxWidth = [Double]::PositiveInfinity
         $sync["Form"].MaxHeight = [Double]::PositiveInfinity
 
-        $appIcon = Get-WinUtilAppIcon
+        $appIcon = Get-WinUtilMaxWindowIcon
         if ($null -ne $appIcon) {
             $sync["Form"].Icon = $appIcon
         }
@@ -542,6 +542,17 @@ Runspace Engine  : <a href="https://github.com/DeveloperDurp">@DeveloperDurp</a>
         $sync.Form.WindowStartupLocation = [System.Windows.WindowStartupLocation]::Manual
         $sync.Form.Left = [Math]::Max(0, [int]($workArea.Left + ($workArea.Width - $targetWidth) / 2))
         $sync.Form.Top = [Math]::Max(0, [int]($workArea.Top + ($workArea.Height - $targetHeight) / 2))
+    }
+
+    # The default tab is built before the window is shown, in one pass nothing is waiting on, so it
+    # opens with the app list in place instead of filling in. Offline starts on another tab.
+    if (-not $PARAM_OFFLINE) {
+        $sync.BuildingBeforeShow = $true
+        try {
+            Measure-WinUtilStep -Scope "UI" -Name "build default tab before show" -ScriptBlock { Invoke-WPFTab "WPFTab1BT" }
+        } finally {
+            $sync.BuildingBeforeShow = $false
+        }
     }
 
     $sync["Form"].ShowDialog() | Out-Null

@@ -35,7 +35,7 @@ function Invoke-WinUtilAssets {
 
   switch ($type) {
       'logo' {
-          $appIcon = Get-WinUtilAppIcon
+          $appIcon = Get-WinUtilMaxWindowIcon
           if ($null -ne $appIcon) {
               if ($appIcon.CanFreeze -and -not $appIcon.IsFrozen) {
                   $appIcon.Freeze()
