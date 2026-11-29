@@ -402,12 +402,19 @@ function Invoke-WPFUIElements {
                             $textBlock.Style = $HoverTextBlockStyle
                             $textBlock.UseLayoutRounding = $true
                             $textBlock.VerticalAlignment = "Center"
+                            $textBlock.Background = [Windows.Media.Brushes]::Transparent
+                            $textBlock.Padding = New-Object Windows.Thickness(4, 1, 4, 1)
+                            $textBlock.Cursor = [System.Windows.Input.Cursors]::Hand
                             $textBlock.SetResourceReference([Windows.Controls.Control]::FontSizeProperty, "FontSize")
                             $textBlock.Tag = $comboBox
 
-                            $textBlock.Add_MouseUp({
-                                [System.Object]$Sender = $args[0]
-                                Start-Process $Sender.ToolTip -ErrorAction Stop
+                            $textBlock.Add_MouseLeftButtonUp({
+                                param($Sender, $EventArgs)
+                                $url = $Sender.ToolTip
+                                if (-not [string]::IsNullOrWhiteSpace($url)) {
+                                    Start-Process -FilePath $url -ErrorAction SilentlyContinue
+                                }
+                                if ($EventArgs) { $EventArgs.Handled = $true }
                             })
 
                             $horizontalStackPanel.Children.Add($textBlock) | Out-Null
@@ -446,12 +453,18 @@ function Invoke-WPFUIElements {
                             $textBlock.UseLayoutRounding = $true
                             $textBlock.VerticalAlignment = "Center"
                             $textBlock.Margin = New-Object Windows.Thickness(6, 0, 0, 0)
+                            $textBlock.Background = [Windows.Media.Brushes]::Transparent
+                            $textBlock.Padding = New-Object Windows.Thickness(4, 2, 4, 2)
                             $textBlock.SetResourceReference([Windows.Controls.Control]::FontSizeProperty, "ButtonFontSize")
                             $textBlock.Cursor = [System.Windows.Input.Cursors]::Hand
 
-                            $targetLink = $entryInfo.Link
-                            $textBlock.Add_MouseUp({
-                                Start-Process $targetLink -ErrorAction SilentlyContinue
+                            $textBlock.Add_MouseLeftButtonUp({
+                                param($Sender, $EventArgs)
+                                $url = $Sender.ToolTip
+                                if (-not [string]::IsNullOrWhiteSpace($url)) {
+                                    Start-Process -FilePath $url -ErrorAction SilentlyContinue
+                                }
+                                if ($EventArgs) { $EventArgs.Handled = $true }
                             })
 
                             $horizontalStackPanel.Children.Add($textBlock) | Out-Null
@@ -561,12 +574,19 @@ function Invoke-WPFUIElements {
                             $textBlock.UseLayoutRounding = $true
 
                             $textBlock.VerticalAlignment = "Center"
+                            $textBlock.Background = [Windows.Media.Brushes]::Transparent
+                            $textBlock.Padding = New-Object Windows.Thickness(4, 1, 4, 1)
+                            $textBlock.Cursor = [System.Windows.Input.Cursors]::Hand
                             $textBlock.SetResourceReference([Windows.Controls.Control]::FontSizeProperty, "FontSize")
                             $textBlock.Tag = $checkBox
 
-                            $textBlock.Add_MouseUp({
-                                [System.Object]$Sender = $args[0]
-                                Start-Process $Sender.ToolTip -ErrorAction Stop
+                            $textBlock.Add_MouseLeftButtonUp({
+                                param($Sender, $EventArgs)
+                                $url = $Sender.ToolTip
+                                if (-not [string]::IsNullOrWhiteSpace($url)) {
+                                    Start-Process -FilePath $url -ErrorAction SilentlyContinue
+                                }
+                                if ($EventArgs) { $EventArgs.Handled = $true }
                             })
 
                             $updateLinkMargin = {
