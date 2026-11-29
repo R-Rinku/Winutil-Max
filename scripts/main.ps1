@@ -132,6 +132,11 @@ Start-WinUtilAssetRendering | Out-Null
 
 $uiHandle.AsyncWaitHandle.WaitOne() | Out-Null
 
+if ($sync.ContainsKey("SplashHiddenConsoleHwnd") -and $sync["SplashHiddenConsoleHwnd"] -and ('WinUtilSplashNative' -as [type])) {
+    try { [void][WinUtilSplashNative]::ShowWindow($sync["SplashHiddenConsoleHwnd"], 4) } catch {}
+    $sync.Remove("SplashHiddenConsoleHwnd")
+}
+
 $uiFailed = $false
 try {
     $uiShell.EndInvoke($uiHandle) | Out-Null

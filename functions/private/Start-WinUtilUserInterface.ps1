@@ -569,6 +569,18 @@ Runspace Engine  : <a href="https://github.com/DeveloperDurp">@DeveloperDurp</a>
         }
     }
 
+    $sync["Form"].Add_ContentRendered({
+        if ($sync.ContainsKey("SplashHiddenConsoleHwnd") -and $sync["SplashHiddenConsoleHwnd"] -and ('WinUtilSplashNative' -as [type])) {
+            try { [void][WinUtilSplashNative]::ShowWindow($sync["SplashHiddenConsoleHwnd"], 4) } catch {}
+            $sync.Remove("SplashHiddenConsoleHwnd")
+        }
+        try {
+            $sync["Form"].Topmost = $true
+            $sync["Form"].Activate() | Out-Null
+            $sync["Form"].Topmost = $false
+        } catch {}
+    })
+
     $sync["Form"].ShowDialog() | Out-Null
 
     # ShowDialog returns once the window is gone; stop the dispatcher so this runspace can close

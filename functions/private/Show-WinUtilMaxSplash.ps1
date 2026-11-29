@@ -185,7 +185,11 @@ public static class WinUtilSplashNative {
             $splashWindow.ShowDialog() | Out-Null
         } finally {
             if ($consoleWasVisible -and $consoleHwnd -ne [IntPtr]::Zero) {
-                try { [void][WinUtilSplashNative]::ShowWindow($consoleHwnd, 4) } catch {} # SW_SHOWNOACTIVATE
+                if ($null -ne $sync -and ($sync -is [System.Collections.IDictionary]) -and (Get-Command Start-WinUtilUserInterface -ErrorAction SilentlyContinue)) {
+                    $sync["SplashHiddenConsoleHwnd"] = $consoleHwnd
+                } else {
+                    try { [void][WinUtilSplashNative]::ShowWindow($consoleHwnd, 4) } catch {} # SW_SHOWNOACTIVATE
+                }
             }
         }
     } catch {
