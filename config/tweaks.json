@@ -27,7 +27,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/activity"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/activity"
   },
   "WPFTweaksHiber": {
     "Content": "Hibernation - Disable",
@@ -56,7 +56,7 @@
     "UndoScript": [
       "powercfg.exe /hibernate on"
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/hiber"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/hiber"
   },
   "WPFTweaksWidget": {
     "Content": "Widgets - Remove",
@@ -75,7 +75,7 @@
       Write-Host \"Removed widgets\"
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/widget"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/widget"
   },
  "WPFTweaksRevertStartMenu": {
     "Content": "Start Menu Previous Layout - Enable",
@@ -91,7 +91,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/revertstartmenu"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/revertstartmenu"
   },
   "WPFTweaksDisableStoreSearch": {
     "Content": "Microsoft Store Recommended Search Results - Disable",
@@ -104,7 +104,7 @@
     "UndoScript": [
       "icacls \"$Env:LocalAppData\\Packages\\Microsoft.WindowsStore_8wekyb3d8bbwe\\LocalState\\store.db\" /grant *S-1-1-0:F"
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/disablestoresearch"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/disablestoresearch"
   },
   "WPFTweaksLocation": {
     "Content": "Location Tracking - Disable",
@@ -141,7 +141,7 @@
         "OriginalValue": "1"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/location"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/location"
   },
   "WPFTweaksServices": {
     "Content": "Services - Set to Manual",
@@ -181,7 +181,7 @@
       Set-ItemProperty -Path \"HKLM:\\SYSTEM\\CurrentControlSet\\Control\" -Name SvcHostSplitThresholdInKB -Value $Memory
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/services"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/services"
   },
   "WPFTweaksBraveDebloat": {
     "Content": "Brave Browser - Debloat",
@@ -274,7 +274,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/bravedebloat"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/bravedebloat"
   },
   "WPFTweaksDisableWarningForUnsignedRdp": {
     "Content": "RDP Unsigned File Warnings - Disable",
@@ -297,7 +297,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/disablewarningforunsignedrdp"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/disablewarningforunsignedrdp"
   },
   "WPFTweaksEdgeDebloat": {
     "Content": "Microsoft Edge - Debloat",
@@ -425,7 +425,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/edgedebloat"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/edgedebloat"
   },
   "WPFTweaksConsumerFeatures": {
     "Content": "ConsumerFeatures - Disable",
@@ -441,7 +441,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/consumerfeatures"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/consumerfeatures"
   },
   "WPFTweaksTelemetry": {
     "Content": "Telemetry - Disable",
@@ -556,10 +556,10 @@
       }
 
       # Disable (Connected User Experiences and Telemetry) Service
-      Set-Service -Name diagtrack -StartupType Disabled
+      if (Get-Service -Name diagtrack -ErrorAction SilentlyContinue) { Set-Service -Name diagtrack -StartupType Disabled }
 
       # Disable (Windows Error Reporting Manager) Service
-      Set-Service -Name wermgr -StartupType Disabled
+      if (Get-Service -Name wermgr -ErrorAction SilentlyContinue) { Set-Service -Name wermgr -StartupType Disabled }
 
       # Disable PowerShell 7 telemetry
       [Environment]::SetEnvironmentVariable('POWERSHELL_TELEMETRY_OPTOUT', '1', 'Machine')
@@ -582,16 +582,16 @@
       }
 
       # Enable (Connected User Experiences and Telemetry) Service
-      Set-Service -Name diagtrack -StartupType Automatic
+      if (Get-Service -Name diagtrack -ErrorAction SilentlyContinue) { Set-Service -Name diagtrack -StartupType Automatic }
 
       # Enable (Windows Error Reporting Manager) Service
-      Set-Service -Name wermgr -StartupType Automatic
+      if (Get-Service -Name wermgr -ErrorAction SilentlyContinue) { Set-Service -Name wermgr -StartupType Automatic }
 
       # Enable PowerShell 7 telemetry
       [Environment]::SetEnvironmentVariable('POWERSHELL_TELEMETRY_OPTOUT', '', 'Machine')
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/telemetry"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/telemetry"
   },
   "WPFTweaksDeliveryOptimization": {
     "Content": "Delivery Optimization - Disable",
@@ -607,7 +607,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/deliveryoptimization"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/deliveryoptimization"
   },
   "WPFTweaksRemoveEdge": {
     "Content": "Microsoft Edge - Remove",
@@ -633,7 +633,7 @@
       winget install Microsoft.Edge --source winget
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/removeedge"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/removeedge"
   },
   "WPFTweaksDisableBitLocker": {
     "Content": "BitLocker - Disable",
@@ -654,7 +654,7 @@
     "UndoScript": [
       "Enable-BitLocker -MountPoint $Env:SystemDrive"
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/disablebitlocker"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/disablebitlocker"
   },
   "WPFTweaksUTC": {
     "Content": "Date & Time - Set Time to UTC",
@@ -670,7 +670,7 @@
         "OriginalValue": "0"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/utc"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/utc"
   },
   "WPFTweaksRemoveOneDrive": {
     "Content": "Microsoft OneDrive - Remove",
@@ -702,7 +702,7 @@
       }
 
       # Disable OneSyncSvc
-      Set-Service -Name OneSyncSvc -StartupType Disabled
+      if (Get-Service -Name OneSyncSvc -ErrorAction SilentlyContinue) { Set-Service -Name OneSyncSvc -StartupType Disabled }
       "
     ],
     "UndoScript": [
@@ -711,10 +711,10 @@
       winget install Microsoft.Onedrive --source winget
 
       # Enabled OneSyncSvc
-      Set-Service -Name OneSyncSvc -StartupType Automatic
+      if (Get-Service -Name OneSyncSvc -ErrorAction SilentlyContinue) { Set-Service -Name OneSyncSvc -StartupType Automatic }
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/removeonedrive"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/removeonedrive"
   },
   "WPFTweaksRemoveHomeAndGallery": {
     "Content": "File Explorer Home and Gallery - Disable",
@@ -744,7 +744,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/removehomeandgallery"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/removehomeandgallery"
   },
   "WPFTweaksDisplay": {
     "Content": "Visual Effects - Set to Best Performance",
@@ -843,7 +843,7 @@
     "UndoScript": [
       "Remove-ItemProperty -Path \"HKCU:\\Control Panel\\Desktop\" -Name \"UserPreferencesMask\""
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/display"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/display"
   },
   "WPFTweaksReservedStorage": {
     "Content": "Disable Reserved Storage",
@@ -856,7 +856,7 @@
     "UndoScript": [
       "DISM /Online /Set-ReservedStorageState /State:Enabled"
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/reservedstorage"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/reservedstorage"
   },
   "WPFTweaksRestorePoint": {
     "Content": "Restore Point - Create",
@@ -883,7 +883,7 @@
       Write-Host \"System Restore Point Created Successfully\" -ForegroundColor Green
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/restorepoint"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/restorepoint"
   },
   "WPFTweaksEndTaskOnTaskbar": {
     "Content": "End Task With Right Click - Enable",
@@ -899,7 +899,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/endtaskontaskbar"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/endtaskontaskbar"
   },
   "WPFTweaksStorage": {
     "Content": "Storage Sense - Disable",
@@ -915,7 +915,7 @@
         "OriginalValue": "1"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/storage"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/storage"
   },
   "WPFTweaksWindowsAI": {
     "Content": "Windows AI - Disable And Remove",
@@ -953,13 +953,13 @@
           Remove-AppxPackage $Appx
       }
 
-      Set-Service -Name WSAIFabricSvc -StartupType Disabled
+      if (Get-Service -Name WSAIFabricSvc -ErrorAction SilentlyContinue) { Set-Service -Name WSAIFabricSvc -StartupType Disabled }
       Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart
 
       Write-Host \"Windows AI Disabled\"
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/windowsai"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/windowsai"
   },
   "WPFTweaksWPBT": {
     "Content": "Windows Platform Binary Table (WPBT) - Disable",
@@ -975,7 +975,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/wpbt"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/wpbt"
   },
   "WPFTweaksPreventDeviceMetadataFromNetwork": {
     "Content": "Prevent Device Companion Apps",
@@ -991,7 +991,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/preventdevicemetadatafromnetwork"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/preventdevicemetadatafromnetwork"
   },
   "WPFTweaksRazerBlock": {
     "Content": "Razer Software Auto-Install - Disable",
@@ -1032,7 +1032,7 @@
       icacls \"$Env:SystemRoot\\Installer\\Razer\" /remove:d *S-1-1-0
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/razerblock"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/razerblock"
   },
   "WPFTweaksLogiBlock": {
     "Content": "Logitech Download Assistant Auto-Install - Disable",
@@ -1067,7 +1067,7 @@
       }
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/logiblock"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/logiblock"
   },
   "WPFTweaksDisableNotifications": {
     "Content": "System Tray Notifications & Calendar - Disable",
@@ -1090,7 +1090,7 @@
         "OriginalValue": "1"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/disablenotifications"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/disablenotifications"
   },
   "WPFTweaksBlockAdobeNet": {
     "Content": "Adobe URL Block List - Enable",
@@ -1116,7 +1116,7 @@
       Write-Host 'Removed Adobe url block list from host file'
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/blockadobenet"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/blockadobenet"
   },
 
 "WPFTweaksRightClickMenu": {
@@ -1130,7 +1130,7 @@
   "UndoScript": [
     "Set-WinUtilClassicContextMenu -Undo"
   ],
-  "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/rightclickmenu"
+  "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/rightclickmenu"
 },
 
   "WPFTweaksDiskCleanup": {
@@ -1144,7 +1144,7 @@
       Dism.exe /online /Cleanup-Image /StartComponentCleanup /ResetBase
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/diskcleanup"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/diskcleanup"
   },
   "WPFTweaksDeleteTempFiles": {
     "Content": "Temporary Files - Remove",
@@ -1159,7 +1159,7 @@
       Remove-Item -Path \"$Env:SystemRoot\\Temp\\*\" -Recurse -Force -ErrorAction SilentlyContinue
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/deletetempfiles"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/deletetempfiles"
   },
   "WPFTweaksIPv46": {
     "Content": "IPv6 - Set IPv4 as Preferred",
@@ -1175,7 +1175,7 @@
         "OriginalValue": "0"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/ipv46"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/ipv46"
   },
   "WPFTweaksTeredo": {
     "Content": "Teredo - Disable",
@@ -1197,7 +1197,7 @@
     "UndoScript": [
       "netsh interface teredo set state default"
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/teredo"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/teredo"
   },
   "WPFTweaksDisableIPv6": {
     "Content": "IPv6 - Disable",
@@ -1219,7 +1219,7 @@
     "UndoScript": [
       "Enable-NetAdapterBinding -Name * -ComponentID ms_tcpip6"
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/disableipv6"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/disableipv6"
   },
   "WPFTweaksDisableBGapps": {
     "Content": "Background Apps - Disable",
@@ -1235,7 +1235,7 @@
         "OriginalValue": "0"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/disablebgapps"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/disablebgapps"
   },
   "WPFTweaksDisableExplorerAutoDiscovery": {
     "Content": "File Explorer Automatic Folder Discovery - Disable",
@@ -1300,7 +1300,7 @@
       Write-Host Please sign out and back in, or restart your computer to apply the changes!
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/essential-tweaks/disableexplorerautodiscovery"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/essential-tweaks/disableexplorerautodiscovery"
   },
   "WPFToggleDetailedBSoD": {
     "Content": "BSoD Verbose Mode",
@@ -1326,7 +1326,7 @@
         "DefaultState": "false"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/detailedbsod"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/detailedbsod"
   },
   "WPFToggleBatteryPercentage": {
     "Content": "System Tray Battery Percentage",
@@ -1344,7 +1344,7 @@
         "DefaultState": "false"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/batterypercentage"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/batterypercentage"
   },
   "WPFToggleDarkMode": {
     "Content": "Dark Theme for Windows",
@@ -1386,7 +1386,7 @@
       }
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/darkmode"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/darkmode"
   },
   "WPFToggleShowExt": {
     "Content": "File Explorer File Extensions",
@@ -1414,7 +1414,7 @@
       Invoke-WinUtilExplorerUpdate -action \"restart\"
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/showext"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/showext"
   },
   "WPFToggleHiddenFiles": {
     "Content": "File Explorer Hidden Files",
@@ -1442,7 +1442,7 @@
       Invoke-WinUtilExplorerUpdate -action \"restart\"
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/hiddenfiles"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/hiddenfiles"
   },
   "WPFToggleVerboseLogon": {
     "Content": "Logon Verbose Mode",
@@ -1460,7 +1460,7 @@
         "DefaultState": "false"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/verboselogon"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/verboselogon"
   },
   "WPFToggleNewOutlook": {
     "Content": "Microsoft Outlook New Version",
@@ -1502,7 +1502,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/newoutlook"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/newoutlook"
   },
     "WPFToggleScrollbars": {
     "Content": "Scrollbars Always Visible",
@@ -1520,7 +1520,7 @@
         "DefaultState": "false"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/scrollbars"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/scrollbars"
   },
   "WPFMultiplaneOverlay": {
     "Content": "Multiplane Overlay",
@@ -1558,7 +1558,7 @@
         }
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/multiplaneoverlay"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/multiplaneoverlay"
   },
   "WPFToggleMouseAcceleration": {
     "Content": "Mouse Acceleration",
@@ -1592,7 +1592,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/mouseacceleration"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/mouseacceleration"
   },
   "WPFToggleNumLock": {
     "Content": "Num Lock on Startup",
@@ -1618,7 +1618,7 @@
         "DefaultState": "false"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/numlock"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/numlock"
   },
   "WPFToggleWindowSnapping": {
     "Content": "Window Snapping",
@@ -1636,7 +1636,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/windowsnapping"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/windowsnapping"
   },
   "WPFToggleStandbyFix": {
     "Content": "S0 Sleep Network Connectivity",
@@ -1654,7 +1654,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/standbyfix"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/standbyfix"
   },
   "WPFToggleS3Sleep": {
     "Content": "S3 Sleep",
@@ -1672,7 +1672,7 @@
         "DefaultState": "false"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/s3sleep"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/s3sleep"
   },
   "WPFToggleHideSettingsHome": {
     "Content": "Settings Home Page",
@@ -1690,7 +1690,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/hidesettingshome"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/hidesettingshome"
   },
   "WPFToggleBingSearch": {
     "Content": "Start Menu Bing Search",
@@ -1708,7 +1708,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/bingsearch"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/bingsearch"
   },
   "WPFToggleLoginBlur": {
     "Content": "Logon Screen Acrylic Blur",
@@ -1726,7 +1726,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/loginblur"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/loginblur"
   },
   "WPFToggleDisableLockscreen": {
     "Content": "Lock Screen - Disable",
@@ -1743,7 +1743,7 @@
         "OriginalValue": "<RemoveEntry>"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/disablelockscreen"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/disablelockscreen"
   },
   "WPFToggleStartMenuRecommendations": {
     "Content": "Start Menu Recommendations",
@@ -1787,7 +1787,7 @@
       Invoke-WinUtilExplorerUpdate -action \"restart\"
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/startmenurecommendations"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/startmenurecommendations"
   },
   "WPFToggleStickyKeys": {
     "Content": "Sticky Keys",
@@ -1805,7 +1805,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/stickykeys"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/stickykeys"
   },
   "WPFToggleTaskbarAlignment": {
     "Content": "Taskbar Centered Icons",
@@ -1833,7 +1833,7 @@
       Invoke-WinUtilExplorerUpdate -action \"restart\"
       "
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/taskbaralignment"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/taskbaralignment"
   },
   "WPFToggleTaskbarSearch": {
     "Content": "Taskbar Search Icon",
@@ -1851,7 +1851,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/taskbarsearch"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/taskbarsearch"
   },
   "WPFToggleTaskView": {
     "Content": "Taskbar Task View Icon",
@@ -1869,7 +1869,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/taskview"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/taskview"
   },
   "WPFToggleGameMode": {
     "Content": "Game Mode",
@@ -1895,7 +1895,7 @@
         "DefaultState": "true"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/gamemode"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/gamemode"
   },
   "WPFToggleLongPaths": {
     "Content": "Enable Long Paths",
@@ -1913,14 +1913,14 @@
         "DefaultState": "false"
       }
     ],
-    "link": "https://winutil.christitus.com/code-reference/tweaks/customize-preferences/longpaths"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/customize-preferences/longpaths"
   },
   "WPFOOSUbutton": {
     "Content": "O&O ShutUp10++ - Run",
     "category": "z__Advanced Tweaks - CAUTION",
     "panel": "1",
     "Type": "Button",
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/oosubutton"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/oosubutton"
   },
   "WPFchangedns": {
     "Content": "DNS - Set to:",
@@ -1928,7 +1928,7 @@
     "panel": "1",
     "Type": "Combobox",
     "ComboItems": "Default DHCP Fastest Google Cloudflare Cloudflare_Malware Cloudflare_Malware_Adult Open_DNS Quad9 AdGuard_Ads_Trackers AdGuard_Ads_Trackers_Malware_Adult",
-    "link": "https://winutil.christitus.com/code-reference/tweaks/z--advanced-tweaks---caution/changedns"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/z--advanced-tweaks---caution/changedns"
   },
   "WPFAddUltPerf": {
     "Content": "Ultimate Performance Profile - Enable",
@@ -1936,7 +1936,7 @@
     "panel": "2",
     "Type": "Button",
     "ButtonWidth": "300",
-    "link": "https://winutil.christitus.com/code-reference/tweaks/performance-plans---not-for-laptops/addultperf"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/performance-plans---not-for-laptops/addultperf"
   },
   "WPFRemoveUltPerf": {
     "Content": "Ultimate Performance Profile - Disable",
@@ -1944,6 +1944,6 @@
     "panel": "2",
     "Type": "Button",
     "ButtonWidth": "300",
-    "link": "https://winutil.christitus.com/code-reference/tweaks/performance-plans---not-for-laptops/removeultperf"
+    "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/performance-plans---not-for-laptops/removeultperf"
   }
 }
