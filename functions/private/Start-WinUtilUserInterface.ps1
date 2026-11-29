@@ -581,6 +581,10 @@ Runspace Engine  : <a href="https://github.com/DeveloperDurp">@DeveloperDurp</a>
         } catch {}
     })
 
+    if ($sync.ContainsKey("SplashDoneEvent") -and $sync["SplashDoneEvent"]) {
+        try { $sync["SplashDoneEvent"].Wait() } catch {}
+    }
+
     $sync["Form"].ShowDialog() | Out-Null
 
     # ShowDialog returns once the window is gone; stop the dispatcher so this runspace can close

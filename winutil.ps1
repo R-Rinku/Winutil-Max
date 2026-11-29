@@ -9244,6 +9244,10 @@ Runspace Engine  : <a href="https://github.com/DeveloperDurp">@DeveloperDurp</a>
         } catch {}
     })
 
+    if ($sync.ContainsKey("SplashDoneEvent") -and $sync["SplashDoneEvent"]) {
+        try { $sync["SplashDoneEvent"].Wait() } catch {}
+    }
+
     $sync["Form"].ShowDialog() | Out-Null
 
     # ShowDialog returns once the window is gone; stop the dispatcher so this runspace can close
@@ -18633,51 +18637,51 @@ $sync.configs.themes = @'
                    "ButtonCornerRadius":  "5"
                },
     "Light":  {
-                  "AppIconShadowColor":  "#1B2A44",
-                  "AppIconShadowOpacity":  "0.28",
-                  "AppInstallUnselectedColor":  "#F7F7F7",
-                  "AppInstallHighlightedColor":  "#CFCFCF",
-                  "AppInstallSelectedColor":  "#C2C2C2",
-                  "ComboBoxForegroundColor":  "#232629",
-                  "ComboBoxBackgroundColor":  "#F7F7F7",
-                  "LabelboxForegroundColor":  "#232629",
-                  "MainForegroundColor":  "#232629",
-                  "MainBackgroundColor":  "#F7F7F7",
-                  "MainGradientTopColor":  "#F5F2EC",
-                  "MainGradientBottomColor":  "#E9E3D9",
-                  "SurfaceBackgroundColor":  "#FBF9F5",
-                  "LabelBackgroundColor":  "#F7F7F7",
-                  "LinkForegroundColor":  "#484848",
-                  "LinkHoverForegroundColor":  "#232629",
-                  "ScrollBarBackgroundColor":  "#4A4D52",
-                  "ScrollBarHoverColor":  "#5A5D62",
-                  "ScrollBarDraggingColor":  "#6A6D72",
-                  "ProgressBarForegroundColor":  "#2E77FF",
-                  "ProgressBarErrorColor":  "#D13438",
-                  "ProgressBarWarningColor":  "#B36A00",
+                  "AppIconShadowColor":  "#0F172A",
+                  "AppIconShadowOpacity":  "0.18",
+                  "AppInstallUnselectedColor":  "#FFFFFF",
+                  "AppInstallHighlightedColor":  "#F1F5F9",
+                  "AppInstallSelectedColor":  "#FFE4E6",
+                  "ComboBoxForegroundColor":  "#0F172A",
+                  "ComboBoxBackgroundColor":  "#FFFFFF",
+                  "LabelboxForegroundColor":  "#BE123C",
+                  "MainForegroundColor":  "#0F172A",
+                  "MainBackgroundColor":  "#F8FAFC",
+                  "MainGradientTopColor":  "#FFFFFF",
+                  "MainGradientBottomColor":  "#EEF2F7",
+                  "SurfaceBackgroundColor":  "#FFFFFF",
+                  "LabelBackgroundColor":  "Transparent",
+                  "LinkForegroundColor":  "#2563EB",
+                  "LinkHoverForegroundColor":  "#1D4ED8",
+                  "ScrollBarBackgroundColor":  "#CBD5E1",
+                  "ScrollBarHoverColor":  "#94A3B8",
+                  "ScrollBarDraggingColor":  "#E11D48",
+                  "ProgressBarForegroundColor":  "#E11D48",
+                  "ProgressBarErrorColor":  "#DC2626",
+                  "ProgressBarWarningColor":  "#D97706",
                   "ProgressBarBackgroundColor":  "Transparent",
-                  "ButtonInstallBackgroundColor":  "#F7F7F7",
-                  "ButtonTweaksBackgroundColor":  "#F7F7F7",
-                  "ButtonConfigBackgroundColor":  "#F7F7F7",
-                  "ButtonUpdatesBackgroundColor":  "#F7F7F7",
-                  "ButtonWin11ISOBackgroundColor":  "#F7F7F7",
-                  "ButtonAppxBackgroundColor":  "#F7F7F7",
-                  "ButtonInstallForegroundColor":  "#232629",
-                  "ButtonTweaksForegroundColor":  "#232629",
-                  "ButtonConfigForegroundColor":  "#232629",
-                  "ButtonUpdatesForegroundColor":  "#232629",
-                  "ButtonWin11ISOForegroundColor":  "#232629",
-                  "ButtonAppxForegroundColor":  "#232629",
-                  "ButtonBackgroundColor":  "#F5F5F5",
-                  "ButtonBackgroundPressedColor":  "#1A1A1A",
-                  "ButtonBackgroundMouseoverColor":  "#C2C2C2",
-                  "ButtonBackgroundSelectedColor":  "#F0F0F0",
-                  "ButtonForegroundColor":  "#232629",
-                  "ToggleButtonOnColor":  "#2E77FF",
-                  "ToggleButtonOffColor":  "#707070",
-                  "ToolTipBackgroundColor":  "#F7F7F7",
-                  "BorderColor":  "#232629",
-                  "BorderOpacity":  "0.2"
+                  "ButtonInstallBackgroundColor":  "#FFFFFF",
+                  "ButtonTweaksBackgroundColor":  "#FFFFFF",
+                  "ButtonConfigBackgroundColor":  "#FFFFFF",
+                  "ButtonUpdatesBackgroundColor":  "#FFFFFF",
+                  "ButtonWin11ISOBackgroundColor":  "#FFFFFF",
+                  "ButtonAppxBackgroundColor":  "#FFFFFF",
+                  "ButtonInstallForegroundColor":  "#0F172A",
+                  "ButtonTweaksForegroundColor":  "#0F172A",
+                  "ButtonConfigForegroundColor":  "#0F172A",
+                  "ButtonUpdatesForegroundColor":  "#0F172A",
+                  "ButtonWin11ISOForegroundColor":  "#0F172A",
+                  "ButtonAppxForegroundColor":  "#0F172A",
+                  "ButtonBackgroundColor":  "#FFFFFF",
+                  "ButtonBackgroundPressedColor":  "#E2E8F0",
+                  "ButtonBackgroundMouseoverColor":  "#F1F5F9",
+                  "ButtonBackgroundSelectedColor":  "#E11D48",
+                  "ButtonForegroundColor":  "#0F172A",
+                  "ToggleButtonOnColor":  "#E11D48",
+                  "ToggleButtonOffColor":  "#94A3B8",
+                  "ToolTipBackgroundColor":  "#FFFFFF",
+                  "BorderColor":  "#94A3B8",
+                  "BorderOpacity":  "0.35"
               },
     "Dark":  {
                  "AppIconShadowColor":  "#DCE6FF",
@@ -23813,9 +23817,7 @@ $scripts = @(
 </unattend>
 
 '@
-if (-not ($Preset -or $Config)) {
-    Show-WinUtilMaxSplash -DurationMs 1500
-}
+$sync.SplashDoneEvent = [System.Threading.ManualResetEventSlim]::new($false)
 
 Write-Host "=== WINUTIL - MAX ===" -ForegroundColor Red
 Write-Host "MADMAX EDITION" -ForegroundColor DarkRed
@@ -23940,6 +23942,17 @@ $uiShell.Runspace = $sync.UIRunspace
 
 Write-WinUtilLog -Component "UI" -Message "Starting the interface thread."
 $uiHandle = $uiShell.BeginInvoke()
+
+# Show the splash while the UI thread builds the window and app cards in parallel
+if (-not ($Preset -or $Config)) {
+    try {
+        Show-WinUtilMaxSplash -DurationMs 900
+    } finally {
+        $sync.SplashDoneEvent.Set()
+    }
+} else {
+    $sync.SplashDoneEvent.Set()
+}
 
 # This thread has nothing to do but wait, so it pays for the overlay render rather than
 # leaving it to the thread that is building the window

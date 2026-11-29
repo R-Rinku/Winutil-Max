@@ -1,6 +1,4 @@
-if (-not ($Preset -or $Config)) {
-    Show-WinUtilMaxSplash -DurationMs 1500
-}
+$sync.SplashDoneEvent = [System.Threading.ManualResetEventSlim]::new($false)
 
 Write-Host "=== WINUTIL - MAX ===" -ForegroundColor Red
 Write-Host "MADMAX EDITION" -ForegroundColor DarkRed
@@ -125,6 +123,17 @@ $uiShell.Runspace = $sync.UIRunspace
 
 Write-WinUtilLog -Component "UI" -Message "Starting the interface thread."
 $uiHandle = $uiShell.BeginInvoke()
+
+# Show the splash while the UI thread builds the window and app cards in parallel
+if (-not ($Preset -or $Config)) {
+    try {
+        Show-WinUtilMaxSplash -DurationMs 900
+    } finally {
+        $sync.SplashDoneEvent.Set()
+    }
+} else {
+    $sync.SplashDoneEvent.Set()
+}
 
 # This thread has nothing to do but wait, so it pays for the overlay render rather than
 # leaving it to the thread that is building the window
