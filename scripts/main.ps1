@@ -1,5 +1,9 @@
-Write-Host "=== WINUTIL - MAX ===" -ForegroundColor Magenta
-Write-Host "Running Up That Hill" -ForegroundColor DarkMagenta
+if (-not ($Preset -or $Config)) {
+    Show-WinUtilMaxSplash -DurationMs 1500
+}
+
+Write-Host "=== WINUTIL - MAX ===" -ForegroundColor Red
+Write-Host "MADMAX EDITION" -ForegroundColor DarkRed
 
 if ($host.UI.RawUI) {
     try { $host.UI.RawUI.WindowTitle = "winutil-MAX" } catch {}
@@ -110,8 +114,6 @@ if ($Preset -or $Config) {
 # thread failed with. Work started from the interface goes to the worker pool through
 # Start-WinUtilJob, so neither the window nor this thread is ever blocked by it.
 
-Show-WinUtilMaxSplash -DurationMs 1500
-
 $sync.UIRunspace = [runspacefactory]::CreateRunspace($Host, (New-WinUtilSessionState))
 $sync.UIRunspace.ApartmentState = "STA"
 $sync.UIRunspace.ThreadOptions = "ReuseThread"
@@ -129,6 +131,11 @@ $uiHandle = $uiShell.BeginInvoke()
 Start-WinUtilAssetRendering | Out-Null
 
 $uiHandle.AsyncWaitHandle.WaitOne() | Out-Null
+
+if ($sync.ContainsKey("SplashHiddenConsoleHwnd") -and $sync["SplashHiddenConsoleHwnd"] -and ('WinUtilSplashNative' -as [type])) {
+    try { [void][WinUtilSplashNative]::ShowWindow($sync["SplashHiddenConsoleHwnd"], 4) } catch {}
+    $sync.Remove("SplashHiddenConsoleHwnd")
+}
 
 $uiFailed = $false
 try {

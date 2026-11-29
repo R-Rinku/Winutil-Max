@@ -7,7 +7,7 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WPFSmartBulkRename",
-    "link": "https://github.com/R-Rinku/winutil-max"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#smart-bulk-name-modifier"
   },
   "WPFMaxOneDriveExclusion": {
     "Content": "OneDrive Sync Exclusion Manager",
@@ -17,7 +17,7 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WPFOneDriveExclusion",
-    "link": "https://learn.microsoft.com/onedrive"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#onedrive-sync-exclusion-manager"
   },
   "WPFMaxTakeOwnershipAdd": {
     "Content": "Take Ownership - Add to Context Menu",
@@ -27,7 +27,7 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WPFTakeOwnershipAdd",
-    "link": "https://www.rinkurapria.dev/blog/take-full-ownership-windows.html"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#take-ownership-context-menu"
   },
   "WPFMaxTakeOwnershipRemove": {
     "Content": "Take Ownership - Remove from Context Menu",
@@ -37,7 +37,7 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WPFTakeOwnershipRemove",
-    "link": "https://www.rinkurapria.dev/blog/take-full-ownership-windows.html"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#take-ownership-context-menu"
   },
   "WPFMaxSuperGodMode": {
     "Content": "Windows Super God Mode",
@@ -47,17 +47,17 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WinUtilSuperGodMode",
-    "link": "https://github.com/ThioJoe/Windows-Super-God-Mode"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#windows-super-god-mode"
   },
   "WPFMaxDesktopShortcut": {
     "Content": "Desktop Shortcut (Create / Update)",
-    "Description": "Creates or updates a permanent 1-click desktop shortcut for WinUtil-MAX with the Max Mayfield photo icon, launching from GitHub with execution policy bypass.",
+    "Description": "Creates or updates a permanent 1-click desktop shortcut for WinUtil-MAX with the Max Mayfield icon, launching from GitHub with execution policy bypass.",
     "category": "Context Menu & Shortcuts",
     "panel": "1",
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WinUtilDesktopShortcut",
-    "link": "https://github.com/R-Rinku/winutil-max"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#desktop-shortcut"
   },
   "WPFMaxDesktopShortcutRemove": {
     "Content": "Desktop Shortcut (Remove)",
@@ -67,17 +67,17 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WinUtilDesktopShortcut -Remove",
-    "link": "https://github.com/R-Rinku/winutil-max"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#desktop-shortcut"
   },
   "WPFMaxBitLockerPolicy": {
-    "Content": "BitLocker Startup Password Policy (No TPM / Dual Boot)",
+    "Content": "BitLocker Startup Password (No TPM)",
     "Description": "Enables Group Policy to allow BitLocker pre-boot Startup Password without requiring TPM. Essential for dual-boot systems where another OS uses the TPM, preventing PCR conflicts.",
     "category": "Security",
     "panel": "2",
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WinUtilBitLockerPolicy",
-    "link": "https://learn.microsoft.com/windows/security/operating-system-security/data-protection/bitlocker/"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#dual-boot-bitlocker-startup-password-no-tpm"
   },
   "WPFMaxInstallClaude": {
     "Content": "Claude Code CLI - Install / Launch",
@@ -87,7 +87,7 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WinUtilInstallClaudeCLI",
-    "link": "https://docs.anthropic.com/en/docs/agents-and-tools/claude-code"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#claude-code-cli"
   },
   "WPFMaxInstallOmniRoute": {
     "Content": "OmniRoute AI Gateway - Install / Launch",
@@ -97,6 +97,6 @@
     "Type": "Button",
     "ButtonWidth": "280",
     "function": "Invoke-WinUtilInstallOmniRoute",
-    "link": "https://github.com/dgl1231/omniroute"
+    "link": "https://winutil.rinkurapria.dev/guides/max/#omniroute-ai-gateway"
   }
 }

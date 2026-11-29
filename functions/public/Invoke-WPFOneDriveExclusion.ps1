@@ -183,7 +183,7 @@ function Invoke-WPFOneDriveExclusion {
 
     # Set Window Icon if available
     try {
-        $appIcon = Get-WinUtilAppIcon
+        $appIcon = Get-WinUtilMaxWindowIcon
         if ($null -ne $appIcon) { $form.Icon = $appIcon }
     } catch {}
 

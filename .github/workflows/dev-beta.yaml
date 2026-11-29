@@ -1,0 +1,57 @@
+name: Dev Beta Build
+
+permissions:
+  contents: write
+
+on:
+  push:
+    branches:
+      - dev
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+  workflow_dispatch:
+
+jobs:
+  build-beta:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Install Pester 5.8.0
+        shell: pwsh
+        run: |
+          Install-Module -Name Pester -RequiredVersion 5.8.0 -Repository PSGallery -Scope CurrentUser -Force -SkipPublisherCheck
+
+      - name: Run Pester Tests
+        shell: pwsh
+        run: |
+          Import-Module Pester -RequiredVersion 5.8.0 -Force
+          Invoke-Pester -Path 'pester/*.Tests.ps1' -Output Detailed -CI
+
+      - name: Compile WinUtil-MAX
+        shell: pwsh
+        run: |
+          Set-ExecutionPolicy Bypass -Scope Process -Force
+          ./Compile.ps1
+          if (-not (Test-Path './winutil.ps1')) {
+            throw 'Compiled winutil.ps1 was not generated.'
+          }
+
+      - name: Publish Rolling Beta Pre-Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'beta'
+          $target = $env:GITHUB_REF_NAME
+          $notes = "Rolling beta build from ``$target`` ($(Get-Date -Format 'yyyy-MM-dd HH:mm') UTC, commit ``$($env:GITHUB_SHA.Substring(0,7))``).`n`nRun via:`n``````powershell`nirm https://raw.githubusercontent.com/R-Rinku/winutil-max/dev/windev.ps1 | iex`n``````"
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag ./winutil.ps1 --clobber
+            gh release edit $tag --target $target --prerelease --notes $notes
+          } else {
+            gh release create $tag ./winutil.ps1 --target $target --prerelease --title 'WinUtil-MAX Beta (Dev)' --notes $notes
+          }

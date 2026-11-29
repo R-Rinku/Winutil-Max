@@ -1,23 +1,23 @@
 ---
 title: MAX Exclusive Utilities
-description: Guide to Winutil-MAX exclusive tools — Dual-Boot BitLocker without TPM, OneDrive Sync Exclusion, Bulk Name Modifier, Take Ownership, Profile Backups, and Desktop Shortcut.
+description: Complete guide, CLI commands, and technical reference for Winutil-MAX exclusive tools — Dual-Boot BitLocker, OneDrive Sync Exclusion, Bulk Name Modifier, Take Ownership, Super God Mode, Desktop Shortcut, and AI Toolkits.
 sidebar:
   order: 8
 ---
 
-The **MAX** tab brings together custom power-user utilities built specifically for **Winutil-MAX** to solve common Windows pain points around dual-boot encryption, OneDrive folder locking, bulk file operations, and full system backup/restore.
+The **MAX** tab brings together custom power-user utilities built specifically for **Winutil-MAX** to solve common Windows pain points around dual-boot encryption, OneDrive folder locking, bulk file operations, context menu administration, and full system backup/restore.
 
 ## Theme & Identity (Max Mayfield / Stranger Things Edition)
 
 **Winutil-MAX** is themed after **Max Mayfield** from *Stranger Things* (*"Running Up That Hill"*):
-- **Visual Identity**: Features a custom **Max Mayfield** splash screen on launch, a dedicated **Max Mayfield** desktop shortcut and app icon, and a midnight-plum / neon-accented dark aesthetic.
+- **Visual Identity**: Features a custom **Max Mayfield** splash screen on launch, a dedicated **Max Mayfield** desktop shortcut and header icon, and a midnight-navy / neon-crimson dark aesthetic.
 - **MAX Utilities**: Alongside the character-inspired theme, the **MAX** tab provides expanded power-user tools layered on top of the WinUtil engine.
 
 ---
 
 ## Dual-Boot BitLocker Startup Password (No TPM)
 
-Configure Windows Group Policy (`HKLM:\SOFTWARE\Policies\Microsoft\FVE`) to allow BitLocker pre-boot **Startup Passwords** without requiring a hardware TPM (`EnableBDEWithNoTPM`, `UseAdvancedStartup`, `OSPassphrase`).
+Configures Windows Group Policy under `HKLM:\SOFTWARE\Policies\Microsoft\FVE` so BitLocker can use a pre-boot **Startup Password** without requiring a hardware TPM.
 
 :::danger[Back Up Recovery Keys for Both OS Drives First]
 Modifying BitLocker or disk encryption policies carries a risk of drive lockout if a recovery key is unavailable.
@@ -27,42 +27,95 @@ Modifying BitLocker or disk encryption policies carries a risk of drive lockout 
 - Inspect existing protectors in an elevated terminal with: `manage-bde -protectors -get C:`
 :::
 
-**Why use a Startup Password on Dual-Boot?**  
-When two Windows installations share one hardware TPM, updating the bootloader or firmware on one OS can invalidate TPM PCR measurements for the other, triggering BitLocker Recovery screens. Using a pre-boot Startup Password isolates each OS drive from TPM PCR conflicts.
+**Policy values applied (`Invoke-WinUtilBitLockerPolicy`):**
+- `UseAdvancedStartup = 1`
+- `EnableBDEWithNoTPM = 1`
+- `OSPassphrase = 1` (minimum length `8`)
+- `UseTPM = 2`, `UseTPMPIN = 2`, `UseTPMKey = 2`, `UseTPMKeyPIN = 2`
+
+**Enable BitLocker with Startup Password & back up recovery key:**
+```powershell
+manage-bde -on C: -pw
+manage-bde -protectors -add C: -rp
+```
 
 ---
 
 ## OneDrive Sync Exclusion Manager
 
-Prevents Microsoft OneDrive from syncing, uploading, or locking sensitive local directories (such as `node_modules`, `WindowsPowerShell`, build caches, or local project folders) while keeping all files accessible locally on disk.
+Prevents Microsoft OneDrive from syncing, uploading, or locking local developer directories (such as `node_modules`, `WindowsPowerShell`, `.git`, `dist`, or build caches) while keeping all files intact on disk.
+
+**Group Policy registry paths managed (`Invoke-WPFOneDriveExclusion`):**
+- Folders: `HKCU:\SOFTWARE\Policies\Microsoft\OneDrive\EnableODIgnoreFolderListFromGPO`
+- Files: `HKCU:\SOFTWARE\Policies\Microsoft\OneDrive\EnableODIgnoreListFromGPO`
+
+After updating rules, the manager restarts `OneDrive.exe /background` so exclusions take effect immediately.
 
 ---
 
 ## Smart Bulk Name Modifier
 
-Interactive batch file and folder renamer featuring:
-- Real-time rename preview before any disk write
+Interactive batch file and folder renamer (`Invoke-WPFSmartBulkRename`) featuring:
+- Real-time before/after rename preview before any disk write
 - Regular expression (`regex`) find-and-replace
-- Sequential numbering and prefix/suffix rules
+- Sequential numbering, case conversion, and prefix/suffix rules
+
+---
+
+## Windows Super God Mode
+
+Launches ThioJoe's **Windows Super God Mode** (`Invoke-WinUtilSuperGodMode`) to generate organized shortcuts to special Windows shell folders, deep Control Panel applets, CLSIDs, and hidden settings.
+
+- Source script: [`scripts/super-god-mode/Super_God_Mode.ps1`](https://github.com/R-Rinku/winutil-max/tree/main/scripts/super-god-mode)
 
 ---
 
 ## Take Ownership (Context Menu)
 
-Adds or removes **Take Full Ownership** in the Windows Explorer right-click menu with built-in safeguards protecting critical OS root directories.
+Adds or removes **Take Full Ownership** in the Windows Explorer right-click menu (`Invoke-WPFTakeOwnershipAdd` / `Invoke-WPFTakeOwnershipRemove`) with built-in safeguards protecting critical OS root directories.
+
+- Registry scripts: [`scripts/take-ownership/`](https://github.com/R-Rinku/winutil-max/tree/main/scripts/take-ownership)
+
+---
+
+## Desktop Shortcut
+
+Creates or removes a 1-click **WinUtil-MAX** desktop shortcut (`Invoke-WinUtilDesktopShortcut`) with the Max Mayfield icon (`winutil_max.ico`), launching PowerShell with execution policy bypass directly from GitHub:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://rinkurapria.dev/win' | iex"
+```
+
+You can also create or remove the shortcut from the top-right **Settings (gear icon)** menu.
+
+---
+
+## Claude Code CLI
+
+Installs or launches Anthropic's terminal coding agent (`Invoke-WinUtilInstallClaudeCLI`). If `npm` is missing, Winutil-MAX automatically installs `OpenJS.NodeJS.LTS` via `winget` first:
+
+```powershell
+npm install -g @anthropic-ai/claude-code
+claude
+```
+
+---
+
+## OmniRoute AI Gateway
+
+Installs or launches the **OmniRoute** local AI model router, proxy, and failover gateway (`Invoke-WinUtilInstallOmniRoute`):
+
+```powershell
+npm install -g omniroute
+omniroute
+```
+
+Once started, the local dashboard opens at `http://localhost:20128/dashboard`.
 
 ---
 
 ## Winutil-MAX 2.0 Profile Backups
 
-Use **Settings (gear icon) → Export / Import** to back up and restore your complete setup in a single JSON file, including:
-- Selected applications (WinGet / Chocolatey)
-- Essential & Advanced tweaks
-- **Winutil-MAX Profile** (BitLocker policy, OneDrive exclusion rules, Take Ownership, and desktop shortcut)
-
----
-
-## Desktop Shortcut & AI Developer Toolkits
-
-- **Desktop Shortcut (Create / Remove)**: Places a 1-click **Winutil-MAX** shortcut on your Desktop with the Max icon and execution-policy bypass.
-- **Claude Code CLI / OmniRoute**: Optional quick-install and launch helpers for terminal AI workflows.
+Use **Settings (gear icon) → Export / Import** (`Invoke-WPFImpex`) to back up and restore your complete setup in a single `winutil-max-2.0` JSON file, including:
+- Selected applications (WinGet / Chocolatey), tweaks, toggles, features, and AppX selections
+- **MaxProfile** state (BitLocker Startup Password policy, OneDrive exclusion rules, Take Ownership context menu, and Desktop Shortcut)

@@ -211,7 +211,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
     }
 
     $elevationCommand = New-WinUtilElevationCommand -ScriptPath $PSCommandPath -Parameters $elevationParameters
-    Start-Process $powershellCmd -ArgumentList @("-ExecutionPolicy", "Bypass", "-NoProfile", "-EncodedCommand", $elevationCommand) -Verb RunAs
+    Start-Process $powershellCmd -ArgumentList @("-ExecutionPolicy", "Bypass", "-NoProfile", "-EncodedCommand", $elevationCommand) -Verb RunAs -WindowStyle Minimized
     break
 }
 
@@ -224,6 +224,13 @@ $sync.Buttons = [System.Collections.Generic.List[PSObject]]::new()
 $sync.preferences = @{}
 # Name of the job currently running, or $null when idle. Owned by Start-WinUtilJob.
 $sync.ActiveJob = $null
+# User actions waiting for the slot, oldest first. Changed only under $sync.SyncRoot.
+$sync.JobQueue = [System.Collections.Generic.List[object]]::new()
+# True from a job's release until the queued job that follows it claims the slot, so a new action
+# cannot take the slot ahead of the queue.
+$sync.JobHandoff = $false
+# A modal close question must not start a different queued job behind its prompt.
+$sync.JobClosePromptOpen = $false
 # Serializes worker-pool startup with recycling and shutdown.
 $sync.RunspacePoolLock = [object]::new()
 # Serializes the speculative and UI-thread taskbar overlay renderers.

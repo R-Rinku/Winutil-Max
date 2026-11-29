@@ -1,9 +1,9 @@
-# Runs the latest development version of winutil-MAX
+# Runs the latest beta/development build of WinUtil-MAX from the rolling 'beta' pre-release
 $prevProgress = $ProgressPreference
 $ProgressPreference = 'SilentlyContinue'
 try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    $uri = "https://raw.githubusercontent.com/R-Rinku/winutil-max/main/winutil.ps1"
+    $uri = "https://github.com/R-Rinku/winutil-max/releases/download/beta/winutil.ps1"
     $wc = New-Object System.Net.WebClient
     $wc.Encoding = [System.Text.Encoding]::UTF8
     $script = $wc.DownloadString($uri)
