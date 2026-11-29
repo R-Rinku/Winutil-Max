@@ -1,0 +1,106 @@
+name: Sync Upstream Apps
+
+permissions:
+  contents: write
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync-apps:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout WinUtil-MAX
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Fetch Upstream ChrisTitusTech/winutil
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch main https://github.com/ChrisTitusTech/winutil.git _upstream
+
+      - name: Merge New Apps and Icons (Preserve WinUtil-MAX Customizations)
+        shell: pwsh
+        run: |
+          $localAppsPath = 'config/applications.json'
+          $upstreamAppsPath = '_upstream/config/applications.json'
+          $localIconsDir = 'config/icons'
+          $upstreamIconsDir = '_upstream/config/icons'
+
+          $localApps = Get-Content -Path $localAppsPath -Raw | ConvertFrom-Json
+          $upstreamApps = Get-Content -Path $upstreamAppsPath -Raw | ConvertFrom-Json
+
+          $added = [System.Collections.Generic.List[string]]::new()
+          $updated = [System.Collections.Generic.List[string]]::new()
+
+          foreach ($prop in $upstreamApps.PSObject.Properties) {
+            $key = $prop.Name
+            $upVal = $prop.Value
+
+            if (-not $localApps.PSObject.Properties[$key]) {
+              $localApps | Add-Member -MemberType NoteProperty -Name $key -Value $upVal
+              $added.Add($key)
+            } else {
+              $locVal = $localApps.$key
+              $changed = $false
+              foreach ($pkgField in @('winget', 'choco')) {
+                if ($upVal.PSObject.Properties[$pkgField] -and $locVal.PSObject.Properties[$pkgField]) {
+                  if ($locVal.$pkgField -ne $upVal.$pkgField -and -not [string]::IsNullOrWhiteSpace($upVal.$pkgField)) {
+                    $locVal.$pkgField = $upVal.$pkgField
+                    $changed = $true
+                  }
+                }
+              }
+              if ($changed) { $updated.Add($key) }
+            }
+
+            $upIcon = Join-Path $upstreamIconsDir "$key.png"
+            $locIcon = Join-Path $localIconsDir "$key.png"
+            if ((Test-Path -LiteralPath $upIcon) -and -not (Test-Path -LiteralPath $locIcon)) {
+              Copy-Item -LiteralPath $upIcon -Destination $locIcon -Force
+            }
+          }
+
+          if ($added.Count -gt 0 -or $updated.Count -gt 0) {
+            $json = $localApps | ConvertTo-Json -Depth 10
+            $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+            [System.IO.File]::WriteAllText((Resolve-Path $localAppsPath).Path, $json + "`n", $utf8NoBom)
+          }
+
+          Remove-Item -Path '_upstream' -Recurse -Force
+          Write-Host "Added apps ($($added.Count)): $($added -join ', ')"
+          Write-Host "Updated package IDs ($($updated.Count)): $($updated -join ', ')"
+          echo "ADDED_COUNT=$($added.Count)" >> $env:GITHUB_ENV
+          echo "UPDATED_COUNT=$($updated.Count)" >> $env:GITHUB_ENV
+
+      - name: Validate Configs and Compile
+        shell: pwsh
+        run: |
+          $status = git status --porcelain config/applications.json config/icons/
+          if ([string]::IsNullOrWhiteSpace($status)) {
+            Write-Host 'No upstream app or icon changes to sync.'
+            echo 'HAS_CHANGES=false' >> $env:GITHUB_ENV
+            exit 0
+          }
+          echo 'HAS_CHANGES=true' >> $env:GITHUB_ENV
+
+          Install-Module -Name Pester -RequiredVersion 5.8.0 -Repository PSGallery -Scope CurrentUser -Force -SkipPublisherCheck
+          Import-Module Pester -RequiredVersion 5.8.0 -Force
+          Invoke-Pester -Path 'pester/configs.Tests.ps1' -Output Detailed -CI
+
+          Set-ExecutionPolicy Bypass -Scope Process -Force
+          ./Compile.ps1
+          Remove-Item -LiteralPath './winutil.ps1' -Force -ErrorAction SilentlyContinue
+
+      - name: Commit and Push to Main
+        if: env.HAS_CHANGES == 'true'
+        shell: pwsh
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add config/applications.json config/icons/
+          git commit -m "chore(apps): sync upstream apps (+${{ env.ADDED_COUNT }} added, ${{ env.UPDATED_COUNT }} updated)"
+          git push origin main
