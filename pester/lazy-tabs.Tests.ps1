@@ -179,7 +179,7 @@ Describe "Startup lazy tab wiring" {
         $rendererScript = Get-Content -Path (Join-Path $script:repoRoot "functions\public\Invoke-WPFUIElements.ps1") -Raw
         $mainScript = Get-Content -Path (Join-Path $script:repoRoot "scripts\main.ps1") -Raw
 
-        $rendererScript | Should -Match '(?s)if \(\$entryInfo\.Link\).*\$textBlock\.Add_MouseUp\(\{.*Start-Process \$Sender\.ToolTip -ErrorAction Stop'
+        $rendererScript | Should -Match '(?s)if \(\$entryInfo\.Link\).*\$textBlock\.Add_MouseLeftButtonUp\(\{.*\$Sender\.ToolTip.*Start-Process -FilePath \$url'
         $mainScript | Should -Not -Match '\.Name\.EndsWith\("Link"\)'
     }
 
