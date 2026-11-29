@@ -1,4 +1,4 @@
-ï»¿function Get-WinUtilMaxWindowIcon {
+function Get-WinUtilMaxWindowIcon {
     <#
     .SYNOPSIS
         Returns the application icon BitmapImage for WinUtil-MAX.
@@ -53,3 +53,4 @@
     } catch {
         return $null
     }
+}

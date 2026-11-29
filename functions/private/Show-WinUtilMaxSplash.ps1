@@ -40,12 +40,140 @@ function Show-WinUtilMaxSplash {
             } catch {}
         }
         if ($null -eq $image) { return }
-        $splashXaml = '<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="winutil-MAX" Width="400" Height="460" WindowStyle="None" AllowsTransparency="True" Background="Transparent" WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="False"><Border CornerRadius="18" BorderBrush="#ff007f" BorderThickness="2" ClipToBounds="True" Background="#121216"><Border.Effect><DropShadowEffect Color="#ff007f" BlurRadius="25" ShadowDepth="0" Opacity="0.6"/></Border.Effect><Grid><Image Name="SplashImage" Stretch="UniformToFill" VerticalAlignment="Top" Height="360"/><Border VerticalAlignment="Bottom" Height="150"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#00000000" Offset="0.0"/><GradientStop Color="#dd121216" Offset="0.4"/><GradientStop Color="#ff121216" Offset="1.0"/></LinearGradientBrush></Border.Background><StackPanel VerticalAlignment="Bottom" Margin="20,0,20,18" HorizontalAlignment="Center"><TextBlock Text="WINUTIL - MAX" FontSize="24" FontWeight="Bold" Foreground="#ffffff" HorizontalAlignment="Center" FontFamily="Segoe UI"><TextBlock.Effect><DropShadowEffect Color="#ff007f" BlurRadius="10" ShadowDepth="0" Opacity="0.8"/></TextBlock.Effect></TextBlock><TextBlock Text="Running Up That Hill" FontSize="13" FontStyle="Italic" Foreground="#ff77aa" HorizontalAlignment="Center" Margin="0,2,0,10" FontFamily="Segoe UI"/><ProgressBar IsIndeterminate="True" Height="4" Width="260" Foreground="#ff007f" Background="#333340" BorderThickness="0"/></StackPanel></Border></Grid></Border></Window>'
+        $splashXaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WinUtil-MAX" Width="480" Height="520"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="False" Opacity="0">
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.25"/>
+                    <DoubleAnimation Storyboard.TargetName="SplashGlow" Storyboard.TargetProperty="Opacity"
+                                     From="0.45" To="0.90" Duration="0:0:0.85" AutoReverse="True" RepeatBehavior="Forever"/>
+                    <DoubleAnimation Storyboard.TargetName="ImgScale" Storyboard.TargetProperty="ScaleX"
+                                     From="1.07" To="1.0" Duration="0:0:1.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                    <DoubleAnimation Storyboard.TargetName="ImgScale" Storyboard.TargetProperty="ScaleY"
+                                     From="1.07" To="1.0" Duration="0:0:1.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuadraticEase EasingMode="EaseOut"/>
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+    <Grid Margin="22">
+        <Border CornerRadius="14" BorderBrush="#E11D48" BorderThickness="1.5" ClipToBounds="True" Background="#0D111A">
+            <Border.Effect>
+                <DropShadowEffect x:Name="SplashGlow" Color="#E11D48" BlurRadius="26" ShadowDepth="0" Opacity="0.65"/>
+            </Border.Effect>
+            <Grid>
+                <!-- Hero Image with subtle zoom-in -->
+                <Grid VerticalAlignment="Top" Height="355" ClipToBounds="True">
+                    <Image Name="SplashImage" Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5">
+                        <Image.RenderTransform>
+                            <ScaleTransform x:Name="ImgScale" ScaleX="1.0" ScaleY="1.0"/>
+                        </Image.RenderTransform>
+                    </Image>
+                </Grid>
+
+                <!-- Left & Right Neon Sidelines -->
+                <Rectangle Width="3" HorizontalAlignment="Left" Margin="0,18,0,18">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00E11D48" Offset="0.0"/>
+                            <GradientStop Color="#FFFF2A3A" Offset="0.35"/>
+                            <GradientStop Color="#FF60A5FA" Offset="0.75"/>
+                            <GradientStop Color="#0060A5FA" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle Width="3" HorizontalAlignment="Right" Margin="0,18,0,18">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00E11D48" Offset="0.0"/>
+                            <GradientStop Color="#FFFF2A3A" Offset="0.35"/>
+                            <GradientStop Color="#FF60A5FA" Offset="0.75"/>
+                            <GradientStop Color="#0060A5FA" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle Width="1" HorizontalAlignment="Left" Margin="8,28,0,28" Fill="#3360A5FA"/>
+                <Rectangle Width="1" HorizontalAlignment="Right" Margin="0,28,8,28" Fill="#3360A5FA"/>
+
+                <!-- Tactical Corner Brackets -->
+                <Border Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,0" BorderBrush="#FF4D5E" BorderThickness="2,2,0,0"/>
+                <Border Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0" BorderBrush="#FF4D5E" BorderThickness="0,2,2,0"/>
+                <Border Width="18" Height="18" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,0,8" BorderBrush="#60A5FA" BorderThickness="2,0,0,2"/>
+                <Border Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,8" BorderBrush="#60A5FA" BorderThickness="0,0,2,2"/>
+
+                <!-- Bottom Vignette + Branding -->
+                <Border VerticalAlignment="Bottom" Height="185">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#000D111A" Offset="0.0"/>
+                            <GradientStop Color="#D80D111A" Offset="0.35"/>
+                            <GradientStop Color="#FF0D111A" Offset="0.72"/>
+                            <GradientStop Color="#FF141926" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel VerticalAlignment="Bottom" Margin="26,0,26,20" HorizontalAlignment="Center">
+                        <TextBlock Text="WINUTIL-MAX" FontSize="26" FontWeight="Bold" Foreground="#F4F6FA" HorizontalAlignment="Center" FontFamily="Segoe UI">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="#E11D48" BlurRadius="14" ShadowDepth="0" Opacity="0.85"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,10">
+                            <Border Width="28" Height="1.5" Background="#E11D48" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="MADMAX EDITION" FontSize="11" FontWeight="SemiBold" Foreground="#FF4D5E" FontFamily="Segoe UI"/>
+                            <Border Width="28" Height="1.5" Background="#E11D48" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="INITIALIZING TWEAKS &amp; TOOLKITS..." FontSize="10" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,0,0,8" FontFamily="Segoe UI"/>
+                        <ProgressBar IsIndeterminate="True" Height="4" Width="280" Foreground="#FF2A3A" Background="#1E2638" BorderThickness="0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
+'@
         [xml]$parsedXml = $splashXaml
         $reader = New-Object System.Xml.XmlNodeReader $parsedXml
         $splashWindow = [Windows.Markup.XamlReader]::Load($reader)
         $splashImgControl = $splashWindow.FindName('SplashImage')
         if ($splashImgControl) { $splashImgControl.Source = $image }
+
+        # Hide standalone console window while splash is visible, then restore it behind the GUI
+        $consoleHwnd = [IntPtr]::Zero
+        $consoleWasVisible = $false
+        try {
+            if (-not ('WinUtilSplashNative' -as [type])) {
+                Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class WinUtilSplashNative {
+    [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+}
+'@ -ErrorAction SilentlyContinue
+            }
+            if ('WinUtilSplashNative' -as [type]) {
+                $consoleHwnd = [WinUtilSplashNative]::GetConsoleWindow()
+                if ($consoleHwnd -ne [IntPtr]::Zero -and [WinUtilSplashNative]::IsWindowVisible($consoleHwnd)) {
+                    $consoleWasVisible = $true
+                    [void][WinUtilSplashNative]::ShowWindow($consoleHwnd, 0) # SW_HIDE
+                }
+            }
+        } catch {}
+
         $timer = New-Object System.Windows.Threading.DispatcherTimer
         $timer.Interval = [TimeSpan]::FromMilliseconds($DurationMs)
         $timer.Add_Tick({
@@ -53,7 +181,13 @@ function Show-WinUtilMaxSplash {
             $splashWindow.Close()
         })
         $timer.Start()
-        $splashWindow.ShowDialog() | Out-Null
+        try {
+            $splashWindow.ShowDialog() | Out-Null
+        } finally {
+            if ($consoleWasVisible -and $consoleHwnd -ne [IntPtr]::Zero) {
+                try { [void][WinUtilSplashNative]::ShowWindow($consoleHwnd, 4) } catch {} # SW_SHOWNOACTIVATE
+            }
+        }
     } catch {
         Write-WinUtilLog -Component 'UI' -Message "Splash screen note: $($_.Exception.Message)"
     }

@@ -1,5 +1,9 @@
-Write-Host "=== WINUTIL - MAX ===" -ForegroundColor Magenta
-Write-Host "Running Up That Hill" -ForegroundColor DarkMagenta
+if (-not ($Preset -or $Config)) {
+    Show-WinUtilMaxSplash -DurationMs 1500
+}
+
+Write-Host "=== WINUTIL - MAX ===" -ForegroundColor Red
+Write-Host "MADMAX EDITION" -ForegroundColor DarkRed
 
 if ($host.UI.RawUI) {
     try { $host.UI.RawUI.WindowTitle = "winutil-MAX" } catch {}
@@ -109,8 +113,6 @@ if ($Preset -or $Config) {
 # interface lives on, waits for that window to close, and reports anything the interface
 # thread failed with. Work started from the interface goes to the worker pool through
 # Start-WinUtilJob, so neither the window nor this thread is ever blocked by it.
-
-Show-WinUtilMaxSplash -DurationMs 1500
 
 $sync.UIRunspace = [runspacefactory]::CreateRunspace($Host, (New-WinUtilSessionState))
 $sync.UIRunspace.ApartmentState = "STA"
