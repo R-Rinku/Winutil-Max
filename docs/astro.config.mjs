@@ -8,18 +8,26 @@ export default defineConfig({
 	site: 'https://winutil.rinkurapria.dev',
 	integrations: [
 		starlight({
-			title: 'Winutil-MAX',
-			description: "Winutil-MAX — Windows Setup, Debloat & Automation Suite with dual-boot BitLocker, OneDrive exclusions, and custom ISO builder.",
+			title: 'WinUtil-MAX',
+			description: 'Install apps, apply tweaks, run fixes, manage Windows updates, and use dual-boot MAX tools — all from one portable PowerShell script.',
 			logo: {
 				src: './src/assets/branding/navlogo.png',
 				replacesTitle: true,
 			},
 			favicon: '/favicon.png',
 			head: [
-				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://rinkurapria.dev/win/social-preview.png' } },
+				{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon-48x48.png' } },
+				{ tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon.png' } },
+				{ tag: 'link', attrs: { rel: 'shortcut icon', href: '/favicon.ico' } },
+				{ tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', content: '#0D111A' } },
+				{ tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+				{ tag: 'meta', attrs: { property: 'og:site_name', content: 'WinUtil-MAX' } },
+				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://winutil.rinkurapria.dev/social-preview.png' } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://rinkurapria.dev/win/social-preview.png' } },
+				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://winutil.rinkurapria.dev/social-preview.png' } },
 			],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/R-Rinku/winutil-max' },

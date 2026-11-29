@@ -7,7 +7,7 @@
 
 <br/>
 
-<img src="assets/winutil_max_splash.jpg" alt="Winutil-MAX - Running Up That Hill" width="360" style="border-radius: 14px; box-shadow: 0 8px 30px rgba(229, 9, 20, 0.55);" />
+<img src="assets/winutil_max_splash.jpg" alt="Winutil-MAX - MADMAX Edition" width="360" style="border-radius: 14px; box-shadow: 0 8px 30px rgba(229, 9, 20, 0.55);" />
 
 <br/><br/>
 
