@@ -1,4 +1,4 @@
-function Invoke-WinUtilDesktopShortcut {
+﻿function Invoke-WinUtilDesktopShortcut {
     <#
     .SYNOPSIS
         Creates or removes a 1-click Desktop Shortcut for WinUtil-MAX.
@@ -37,8 +37,8 @@ function Invoke-WinUtilDesktopShortcut {
             }
         }
 
-        # Clean legacy icon files
-        @('MAX.ico', 'Ri.ico', 'winutil_max.ico') | ForEach-Object {
+        # Clean legacy icon & launcher files
+        @('MAX.ico', 'Ri.ico', 'winutil_max.ico', 'launch-winutil.ps1', 'winutil-cached.ps1') | ForEach-Object {
             $f = Join-Path $iconDir $_
             if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
         }
@@ -101,6 +101,40 @@ public class WinUtilShellNotifierRemove {
             [System.IO.File]::WriteAllBytes($iconFile, [Convert]::FromBase64String($base64))
         }
 
+        # Write fast local cached launcher so subsequent shortcut launches are instant
+        $launcherFile = Join-Path $iconDir 'launch-winutil.ps1'
+        $launcherContent = @'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$cacheDir = Join-Path $env:LOCALAPPDATA 'winutil-max'
+$cachedScript = Join-Path $cacheDir 'winutil-cached.ps1'
+$url = 'https://raw.githubusercontent.com/R-Rinku/winutil-max/main/winutil.ps1'
+
+if (-not (Test-Path -LiteralPath $cacheDir)) {
+    New-Item -Path $cacheDir -ItemType Directory -Force | Out-Null
+}
+
+if (Test-Path -LiteralPath $cachedScript) {
+    # Refresh cache quietly in background for next launch so startup stays instant
+    $refreshCmd = "`$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; try { `$wc=New-Object System.Net.WebClient; `$wc.Proxy=`$null; `$wc.DownloadFile('$url', '$cachedScript.tmp'); Move-Item -LiteralPath '$cachedScript.tmp' -Destination '$cachedScript' -Force } catch {}"
+    Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', $refreshCmd) -WindowStyle Hidden | Out-Null
+    & $cachedScript
+} else {
+    $wc = New-Object System.Net.WebClient
+    $wc.Proxy = $null
+    try {
+        $wc.DownloadFile($url, $cachedScript)
+    } finally {
+        $wc.Dispose()
+    }
+    & $cachedScript
+}
+'@
+        [System.IO.File]::WriteAllText($launcherFile, $launcherContent, [System.Text.UTF8Encoding]::new($false))
+
+        $shortcutArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File `"$launcherFile`""
+        $shortcutDesc = "WinUtil-MAX - Windows Optimization, Automation & Tweaking Suite"
+
         # Resolve primary desktop path
         $desktopPath = [Environment]::GetFolderPath('Desktop')
         if (-not $desktopPath -or -not (Test-Path -LiteralPath $desktopPath)) {
@@ -108,31 +142,34 @@ public class WinUtilShellNotifierRemove {
         }
         $shortcutPath = Join-Path $desktopPath 'WinUtil-MAX.lnk'
 
-        # Create shortcut via WScript.Shell
+        # Create shortcut via WScript.Shell and enable RunAsAdmin bit so Windows elevates on first click
         $wshShell = New-Object -ComObject WScript.Shell
-        $shortcut = $wshShell.CreateShortcut($shortcutPath)
-        $shortcut.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-        $shortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -Command "& ([ScriptBlock]::Create((irm https://raw.githubusercontent.com/R-Rinku/winutil-max/main/winutil.ps1)))"'
-        $shortcut.Description = "⚡ WinUtil-MAX - The Ultimate Windows Optimization, Automation & Tweaking Suite"
-        $shortcut.WorkingDirectory = "$env:USERPROFILE"
-        if (Test-Path -LiteralPath $iconFile) {
-            $shortcut.IconLocation = "$iconFile,0"
-        }
-        $shortcut.Save()
-
-        # If user has OneDrive Desktop, ensure it is mirrored or created there too
+        $shortcutTargets = @($shortcutPath)
         $oneDriveDesktop = Join-Path $env:USERPROFILE 'OneDrive\Desktop'
         if ((Test-Path -LiteralPath $oneDriveDesktop) -and ($oneDriveDesktop -ne $desktopPath)) {
-            $odShortcutPath = Join-Path $oneDriveDesktop 'WinUtil-MAX.lnk'
-            $odShortcut = $wshShell.CreateShortcut($odShortcutPath)
-            $odShortcut.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-            $odShortcut.Arguments = '-NoProfile -ExecutionPolicy Bypass -Command "& ([ScriptBlock]::Create((irm https://raw.githubusercontent.com/R-Rinku/winutil-max/main/winutil.ps1)))"'
-            $odShortcut.Description = "⚡ WinUtil-MAX - The Ultimate Windows Optimization, Automation & Tweaking Suite"
-            $odShortcut.WorkingDirectory = "$env:USERPROFILE"
+            $shortcutTargets += (Join-Path $oneDriveDesktop 'WinUtil-MAX.lnk')
+        }
+
+        foreach ($targetLnk in $shortcutTargets) {
+            $shortcut = $wshShell.CreateShortcut($targetLnk)
+            $shortcut.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+            $shortcut.Arguments = $shortcutArgs
+            $shortcut.Description = $shortcutDesc
+            $shortcut.WorkingDirectory = "$env:USERPROFILE"
             if (Test-Path -LiteralPath $iconFile) {
-                $odShortcut.IconLocation = "$iconFile,0"
+                $shortcut.IconLocation = "$iconFile,0"
             }
-            $odShortcut.Save()
+            $shortcut.Save()
+
+            if (Test-Path -LiteralPath $targetLnk) {
+                try {
+                    $lnkBytes = [System.IO.File]::ReadAllBytes($targetLnk)
+                    if ($lnkBytes.Length -gt 0x15) {
+                        $lnkBytes[0x15] = $lnkBytes[0x15] -bor 0x20
+                        [System.IO.File]::WriteAllBytes($targetLnk, $lnkBytes)
+                    }
+                } catch {}
+            }
         }
 
         # Refresh Windows Explorer shell icon cache immediately
