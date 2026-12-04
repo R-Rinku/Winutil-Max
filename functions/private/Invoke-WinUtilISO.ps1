@@ -761,18 +761,95 @@ function Find-WinUtilOscdimg {
     }
 
     foreach ($link in @(
+            "$env:LOCALAPPDATA\winutil-max\tools\oscdimg.exe",
+            "$env:LOCALAPPDATA\winutil\tools\oscdimg.exe",
             "$env:LOCALAPPDATA\Microsoft\WinGet\Links\oscdimg.exe",
-            "$env:ProgramFiles\WinGet\Links\oscdimg.exe")) {
+            "$env:ProgramFiles\WinGet\Links\oscdimg.exe",
+            "$env:ProgramData\chocolatey\bin\oscdimg.exe")) {
         if ($link -and (Test-Path -LiteralPath $link)) { return $link }
+    }
+
+    # Elevated runs may use a different %LOCALAPPDATA% than the user who installed Microsoft.OSCDIMG
+    $userProfilesRoot = Join-Path $env:SystemDrive 'Users'
+    if (Test-Path -LiteralPath $userProfilesRoot) {
+        foreach ($pattern in @(
+                (Join-Path $userProfilesRoot '*\AppData\Local\Microsoft\WinGet\Links\oscdimg.exe'),
+                (Join-Path $userProfilesRoot '*\AppData\Local\Microsoft\WinGet\Packages\Microsoft.OSCDIMG*\oscdimg.exe'))) {
+            $userMatch = Get-Item -Path $pattern -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+            if ($userMatch) { return $userMatch }
+        }
     }
 
     return $null
 }
 
+function Install-WinUtilOscdimgDirect {
+    <#
+    .SYNOPSIS
+        Downloads and SHA256-verifies oscdimg.exe directly when WinGet cannot install a portable user-scope package from an elevated prompt.
+    #>
+    $toolsDir = Join-Path $env:LOCALAPPDATA 'winutil-max\tools'
+    $targetPath = Join-Path $toolsDir 'oscdimg.exe'
+    $tempPath = "$targetPath.tmp"
+
+    $downloadUrl = 'https://msdl.microsoft.com/download/symbols/oscdimg.exe/688CABB065000/oscdimg.exe'
+    $expectedHash = '2000160B2C5044691B2F9A0AC308E5207F273D4880A572457AF16D05886BA861'
+
+    try {
+        $wingetCmd = Get-Command winget -ErrorAction SilentlyContinue
+        if ($wingetCmd) {
+            $manifestText = (& $wingetCmd show -e --id Microsoft.OSCDIMG --accept-source-agreements 2>$null) -join "`n"
+            if ($manifestText -match 'Installer Url:\s*(https://\S+)') {
+                $downloadUrl = $Matches[1].Trim()
+            }
+            if ($manifestText -match 'Installer SHA256:\s*([0-9a-fA-F]{64})') {
+                $expectedHash = $Matches[1].Trim().ToUpperInvariant()
+            }
+        }
+    } catch {}
+
+    if (-not (Test-Path -LiteralPath $toolsDir)) {
+        New-Item -Path $toolsDir -ItemType Directory -Force | Out-Null
+    }
+
+    Write-WinUtilISOLog "Downloading oscdimg.exe directly from Microsoft ($downloadUrl)..."
+    $prevProgress = $ProgressPreference
+    $ProgressPreference = 'SilentlyContinue'
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $wc = New-Object System.Net.WebClient
+        try {
+            $wc.DownloadFile($downloadUrl, $tempPath)
+        } finally {
+            $wc.Dispose()
+        }
+
+        if (-not (Test-Path -LiteralPath $tempPath)) {
+            throw "Downloaded file was not created."
+        }
+
+        $actualHash = (Get-FileHash -LiteralPath $tempPath -Algorithm SHA256).Hash.ToUpperInvariant()
+        if ($actualHash -ne $expectedHash) {
+            Remove-Item -LiteralPath $tempPath -Force -ErrorAction SilentlyContinue
+            throw "SHA256 mismatch for oscdimg.exe (expected $expectedHash, got $actualHash)."
+        }
+
+        Move-Item -LiteralPath $tempPath -Destination $targetPath -Force
+        Write-WinUtilISOLog "oscdimg.exe downloaded and verified at $targetPath."
+        return $targetPath
+    } catch {
+        Remove-Item -LiteralPath $tempPath -Force -ErrorAction SilentlyContinue
+        Write-WinUtilISOLog -Level "WARN" -Message "Direct oscdimg.exe fallback failed: $_"
+        return $null
+    } finally {
+        $ProgressPreference = $prevProgress
+    }
+}
+
 function Get-WinUtilOscdimgPath {
     <#
     .SYNOPSIS
-        Returns the path to oscdimg.exe, installing it through winget when it is missing.
+        Returns the path to oscdimg.exe, installing it through winget (with direct SHA256-verified fallback) when it is missing.
     #>
 
     $oscdimg = Find-WinUtilOscdimg
@@ -787,11 +864,19 @@ function Get-WinUtilOscdimgPath {
         $result = & $winget install -e --id Microsoft.OSCDIMG --accept-package-agreements --accept-source-agreements
         Write-WinUtilISOLog "winget output: $result"
 
-        # The same search as before the install: winget honours a configured scope and package
-        # root, so the file does not necessarily land under the per-user package directory
         $oscdimg = Find-WinUtilOscdimg
+        if (-not $oscdimg) {
+            # Retry explicitly in machine scope if user-scope failed under administrator context
+            $machineResult = & $winget install -e --id Microsoft.OSCDIMG --scope machine --accept-package-agreements --accept-source-agreements 2>&1
+            Write-WinUtilISOLog "winget machine-scope output: $machineResult"
+            $oscdimg = Find-WinUtilOscdimg
+        }
     } catch {
         Write-WinUtilISOLog -Level "WARN" -Message "winget not available or install failed: $_"
+    }
+
+    if (-not $oscdimg) {
+        $oscdimg = Install-WinUtilOscdimgDirect
     }
 
     if ($oscdimg) {

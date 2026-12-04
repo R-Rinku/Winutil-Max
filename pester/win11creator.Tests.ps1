@@ -1121,6 +1121,15 @@ Describe "Win11 Creator setup media" {
         $script:exportFunction | Should -Match ([regex]::Escape('return'))
     }
 
+    It "falls back to machine-scope winget and direct SHA256-verified oscdimg download" {
+        $content = Get-Content -Path $script:isoWorkflowPath -Raw
+
+        $content | Should -Match 'function Install-WinUtilOscdimgDirect'
+        $content | Should -Match ([regex]::Escape('--scope machine'))
+        $content | Should -Match ([regex]::Escape('Get-FileHash -LiteralPath $tempPath -Algorithm SHA256'))
+        $content | Should -Match ([regex]::Escape('winutil-max\tools\oscdimg.exe'))
+    }
+
     Context "FirstLogon update service restoration" {
         BeforeAll {
             [xml]$unattend = Get-Content -LiteralPath $script:autoUnattendPath -Raw
