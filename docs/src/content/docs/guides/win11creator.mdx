@@ -92,7 +92,7 @@ Once the modification is complete, choose how to save your image:
 3. WinUtil builds a dual BIOS/UEFI bootable ISO using `oscdimg.exe`.
 
 :::note
-`oscdimg.exe` (part of the Windows ADK) is required. If it's not found, WinUtil will attempt to install it automatically via WinGet. If that fails, install it manually: `winget install -e --id Microsoft.OSCDIMG`
+`oscdimg.exe` (part of the Windows ADK) is required. If it's not found, WinUtil-MAX attempts to install it via WinGet and automatically falls back to a direct SHA256-verified download from Microsoft if WinGet blocks user-scope packages in an elevated prompt.
 :::
 </TabItem>
 <TabItem label="Write to USB">
