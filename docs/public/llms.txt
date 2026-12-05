@@ -1,24 +1,25 @@
-# Winutil-MAX
+# WinUtil-MAX
 
-> Open-source Windows optimization, debloating, and automation suite — Stranger Things / Max Mayfield Edition.
+> Free, open-source WinUtil & WinUtil Pro alternative for Windows 10/11 setup, debloating, and automation (MADMAX Edition).
 
 ## Overview & Identity
-- **Project**: Winutil-MAX (`https://winutil.rinkurapria.dev`)
+- **Project**: WinUtil-MAX (`https://winutil.rinkurapria.dev`)
 - **Repository**: `https://github.com/R-Rinku/winutil-max`
 - **Maintainer**: Rinku Rapria (`https://www.rinkurapria.dev`)
-- **Theme & Naming**: **Winutil-MAX** is themed after **Max Mayfield** from *Stranger Things* ("Running Up That Hill"), featuring a Max Mayfield splash card, custom Max desktop shortcut icon, and a dark-mode aesthetic, paired with expanded ("maxed-out") Windows power-user utilities.
-- **Upstream Foundation**: Built on top of Chris Titus Tech's WinUtil (`https://github.com/ChrisTitusTech/winutil`).
+- **Theme & Naming**: **WinUtil-MAX** (MADMAX Edition) pairs a midnight-navy and crimson UI with expanded Windows power-user utilities.
+- **Upstream Foundation**: Built on Chris Titus Tech's WinUtil (`https://github.com/ChrisTitusTech/winutil`).
 
 ## Launch Commands (PowerShell Admin)
-- Primary: `irm "https://rinkurapria.dev/win" | iex`
+- Stable (`main`): `irm "https://rinkurapria.dev/win" | iex`
+- Beta (`dev`): `irm "https://rinkurapria.dev/windev" | iex`
 - GitHub Raw Fallback: `irm "https://raw.githubusercontent.com/R-Rinku/winutil-max/main/winutil.ps1" | iex`
 
 ## Key Capabilities
 - **MAX Exclusive Tab**:
-  - **Dual-Boot BitLocker (No TPM)**: Enables pre-boot startup passwords without TPM PCR conflicts (always back up recovery keys for both OS drives first).
+  - **Dual-Boot BitLocker (No TPM)**: Enables pre-boot startup passwords without TPM PCR conflicts.
   - **OneDrive Sync Exclusion Manager**: Excludes local folders (`node_modules`, `WindowsPowerShell`, etc.) from OneDrive sync.
   - **Smart Bulk Name Modifier**: Batch file/folder renamer with regex and live preview.
   - **Take Ownership**: Explorer context menu integration with OS root safeguards.
-  - **Winutil-MAX 2.0 Backups**: Full JSON profile export/import across apps, tweaks, BitLocker, and OneDrive exclusions.
-  - **Desktop Shortcut**: 1-click shortcut creator/remover using the Max Mayfield icon.
-- **Standard Workspaces**: Install (WinGet/Chocolatey), Tweaks (reversible privacy & performance), Config & Fixes, Updates, and Win11 Creator (custom debloated ISO + driver injection).
+  - **WinUtil-MAX 2.0 Backups**: Full JSON profile export/import across apps, tweaks, BitLocker, and OneDrive exclusions.
+  - **Desktop Shortcut**: Cached 1-click shortcut with immediate elevation.
+- **Standard Workspaces**: Install (WinGet/Chocolatey), Tweaks (reversible privacy & performance), Config & Fixes, Updates, and Win11 Creator (custom debloated ISO + driver injection + SHA256-verified `oscdimg.exe` fallback).
