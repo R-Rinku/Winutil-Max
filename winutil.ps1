@@ -3,7 +3,7 @@
     Author         : Chris Titus @christitustech
     Runspace Author: @DeveloperDurp
     GitHub         : https://github.com/ChrisTitusTech
-    Version        : 26.12.04
+    Version        : 26.12.05
 #>
 
 param (
@@ -217,7 +217,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 
 # Variable to sync between runspaces
 $sync = [Hashtable]::Synchronized(@{})
-$sync.version = "26.12.04"
+$sync.version = "26.12.05"
 $sync.IsLocalCompile = "true" -eq "true"
 $sync.configs = @{}
 $sync.Buttons = [System.Collections.Generic.List[PSObject]]::new()
@@ -10867,7 +10867,7 @@ if (-not (Test-Path -LiteralPath $cacheDir)) {
 if (Test-Path -LiteralPath $cachedScript) {
     # Refresh cache quietly in background for next launch so startup stays instant
     $refreshCmd = "`$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; try { `$wc=New-Object System.Net.WebClient; `$wc.Proxy=`$null; `$wc.DownloadFile('$url', '$cachedScript.tmp'); Move-Item -LiteralPath '$cachedScript.tmp' -Destination '$cachedScript' -Force } catch {}"
-    Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', $refreshCmd) -WindowStyle Hidden | Out-Null
+    Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoNewWindow -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', $refreshCmd) | Out-Null
     & $cachedScript
 } else {
     $wc = New-Object System.Net.WebClient

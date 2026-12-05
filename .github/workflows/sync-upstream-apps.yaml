@@ -98,8 +98,8 @@ jobs:
         if: env.HAS_CHANGES == 'true'
         shell: pwsh
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git config user.name 'Rinku Rapria'
+          git config user.email '236050570+R-Rinku@users.noreply.github.com'
           git add config/applications.json config/icons/ winutil.ps1
           git commit -m "chore(apps): sync upstream apps (+${{ env.ADDED_COUNT }} added, ${{ env.UPDATED_COUNT }} updated)"
           git push origin main

@@ -117,7 +117,7 @@ if (-not (Test-Path -LiteralPath $cacheDir)) {
 if (Test-Path -LiteralPath $cachedScript) {
     # Refresh cache quietly in background for next launch so startup stays instant
     $refreshCmd = "`$ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; try { `$wc=New-Object System.Net.WebClient; `$wc.Proxy=`$null; `$wc.DownloadFile('$url', '$cachedScript.tmp'); Move-Item -LiteralPath '$cachedScript.tmp' -Destination '$cachedScript' -Force } catch {}"
-    Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', $refreshCmd) -WindowStyle Hidden | Out-Null
+    Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoNewWindow -ArgumentList @('-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', $refreshCmd) | Out-Null
     & $cachedScript
 } else {
     $wc = New-Object System.Net.WebClient
