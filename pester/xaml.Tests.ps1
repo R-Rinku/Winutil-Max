@@ -539,7 +539,10 @@ Describe "XAML and sync wiring" {
             "Win11ISOExistingWorkRetryPending",
             "Win11ISOUSBDisks",
             "SplashHiddenConsoleHwnd",
-            "SplashDoneEvent"
+            "SplashDoneEvent",
+            "SelectionUndoStack",
+            "SelectionRedoStack",
+            "SelectionHistoryRestoring"
         )
         $allowedNames = @($xamlNames + $generatedNames + $dynamicStateNames) | Sort-Object -Unique
         $bracketReferences = @(

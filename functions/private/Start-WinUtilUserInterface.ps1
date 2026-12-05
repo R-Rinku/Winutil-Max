@@ -226,6 +226,18 @@ function Start-WinUtilUserInterface {
             switch ($_.Key) {
                 "F" { $sync.SearchBar.Focus() } # Focus on the search bar
                 "Q" { $this.Close() } # Close the application
+                "Z" {
+                    if ($keyEventArgs.OriginalSource -isnot [System.Windows.Controls.TextBox]) {
+                        Invoke-WinUtilSelectionHistory -Action Undo
+                        $keyEventArgs.Handled = $true
+                    }
+                }
+                "Y" {
+                    if ($keyEventArgs.OriginalSource -isnot [System.Windows.Controls.TextBox]) {
+                        Invoke-WinUtilSelectionHistory -Action Redo
+                        $keyEventArgs.Handled = $true
+                    }
+                }
             }
         }
         $ctrlShiftModifiers = [Windows.Input.ModifierKeys]::Control -bor [Windows.Input.ModifierKeys]::Shift
@@ -234,6 +246,12 @@ function Start-WinUtilUserInterface {
             switch ($_.Key) {
                 { $_ -in "OemPlus", "Add" } { Invoke-WinUtilFontScaleStep 0.05; $keyEventArgs.Handled = $true }
                 { $_ -in "OemMinus", "Subtract" } { Invoke-WinUtilFontScaleStep -0.05; $keyEventArgs.Handled = $true }
+                "Z" {
+                    if ($_.KeyboardDevice.Modifiers -eq $ctrlShiftModifiers -and $keyEventArgs.OriginalSource -isnot [System.Windows.Controls.TextBox]) {
+                        Invoke-WinUtilSelectionHistory -Action Redo
+                        $keyEventArgs.Handled = $true
+                    }
+                }
             }
         }
     }

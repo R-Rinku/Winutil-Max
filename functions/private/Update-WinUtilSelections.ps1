@@ -75,6 +75,7 @@ function Update-WinUtilSelections {
     }
 
     if ($Replace) {
+        if (Get-Command Save-WinUtilSelectionSnapshot -ErrorAction SilentlyContinue) { Save-WinUtilSelectionSnapshot }
         foreach ($listName in $nextSelections.Keys) {
             $sync[$listName] = $nextSelections[$listName]
         }

@@ -10,11 +10,15 @@ function Invoke-WPFSelectedCheckboxesUpdate ($type, $checkboxName) {
     $selectionChanged = $false
     if ($type -eq "Add") {
         if (-not $sync.$listName.Contains($checkboxName)) {
+            if (Get-Command Save-WinUtilSelectionSnapshot -ErrorAction SilentlyContinue) { Save-WinUtilSelectionSnapshot }
             $sync.$listName.Add($checkboxName)
             $selectionChanged = $true
         }
     } else {
-        $selectionChanged = $sync.$listName.Remove($checkboxName)
+        if ($sync.$listName.Contains($checkboxName)) {
+            if (Get-Command Save-WinUtilSelectionSnapshot -ErrorAction SilentlyContinue) { Save-WinUtilSelectionSnapshot }
+            $selectionChanged = $sync.$listName.Remove($checkboxName)
+        }
     }
 
     if ($listName -eq "selectedApps" -and $selectionChanged) {
