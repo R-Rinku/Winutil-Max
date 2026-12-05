@@ -60,7 +60,7 @@ Describe "WinUtil-MAX Desktop Shortcut" {
         Invoke-WinUtilDesktopShortcut
 
         $script:capturedPath | Should -Match "WinUtil-MAX\.lnk"
-        $mockShortcut.TargetPath | Should -Match "powershell\.exe"
+        $mockShortcut.TargetPath | Should -Match "(powershell|pwsh)\.exe"
         $mockShortcut.Arguments | Should -Match "ExecutionPolicy Bypass"
         $mockShortcut.Arguments | Should -Match "winutil-max"
         $mockShortcut.IconLocation | Should -Match "winutil_max\.ico"

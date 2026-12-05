@@ -1,4 +1,4 @@
-﻿function Invoke-WinUtilDesktopShortcut {
+function Invoke-WinUtilDesktopShortcut {
     <#
     .SYNOPSIS
         Creates or removes a 1-click Desktop Shortcut for WinUtil-MAX.
@@ -150,9 +150,14 @@ if (Test-Path -LiteralPath $cachedScript) {
             $shortcutTargets += (Join-Path $oneDriveDesktop 'WinUtil-MAX.lnk')
         }
 
+        $psExe = Get-Command pwsh.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
+        if (-not $psExe) {
+            $psExe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+        }
+
         foreach ($targetLnk in $shortcutTargets) {
             $shortcut = $wshShell.CreateShortcut($targetLnk)
-            $shortcut.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+            $shortcut.TargetPath = $psExe
             $shortcut.Arguments = $shortcutArgs
             $shortcut.Description = $shortcutDesc
             $shortcut.WorkingDirectory = "$env:USERPROFILE"

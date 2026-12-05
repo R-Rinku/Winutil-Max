@@ -177,6 +177,28 @@ if (`$launch.ScriptPath) {
     return [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
 }
 
+# Prefer PowerShell 7 (pwsh) when available for faster WPF and runspace startup
+if (
+    $script:WinUtilIsFileProcess -and
+    -not ($Config -or $Preset) -and
+    $PSVersionTable.PSEdition -eq 'Desktop' -and
+    $env:WINUTIL_NO_PWSH -ne '1'
+) {
+    $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($pwshCmd) {
+        $env:WINUTIL_NO_PWSH = '1'
+        $relaunchArgs = @('-ExecutionPolicy', 'Bypass', '-NoProfile', '-File', $PSCommandPath)
+        if ($Offline) { $relaunchArgs += '-Offline' }
+        $isAdminNow = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        if ($isAdminNow) {
+            Start-Process $pwshCmd.Source -ArgumentList $relaunchArgs -WindowStyle Minimized
+        } else {
+            Start-Process $pwshCmd.Source -ArgumentList $relaunchArgs -Verb RunAs -WindowStyle Minimized
+        }
+        exit 0
+    }
+}
+
 if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Output "WinUtil needs to be run as Administrator. Attempting to relaunch."
     $elevationParameters = @{}
