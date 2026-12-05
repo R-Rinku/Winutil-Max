@@ -1,7 +1,12 @@
 name: Unit Tests
 
+permissions:
+  contents: read
+
 on:
   push:
+  pull_request:
+    branches: ["main", "dev"]
 
 jobs:
   lint:
@@ -21,6 +26,10 @@ jobs:
         $results = Invoke-ScriptAnalyzer -Path . -Settings ./lint/PSScriptAnalyser.ps1 -Recurse
         if ($results) {
             $results | Format-Table -AutoSize | Out-String -Width 4096 | Write-Host
+            $errors = @($results | Where-Object { $_.Severity -eq 'Error' })
+            if ($errors.Count -gt 0) {
+                throw "PSScriptAnalyzer found $($errors.Count) Error-level diagnostic(s)."
+            }
         } else {
             Write-Host "PSScriptAnalyzer found no diagnostics."
         }

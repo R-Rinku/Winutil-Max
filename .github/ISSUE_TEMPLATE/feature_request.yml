@@ -1,0 +1,16 @@
+name: Feature Request
+description: Suggest a new utility, tweak, or improvement for WinUtil-MAX
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe the feature and how it helps Windows users.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Technical Details / Registry or CLI Commands (Optional)
+      description: Include any PowerShell commands, registry keys, or reversibility notes.

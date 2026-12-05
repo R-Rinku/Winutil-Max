@@ -1,0 +1,55 @@
+name: PR Security Scan
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: ["main", "dev"]
+
+jobs:
+  security-scan:
+    name: Scan PR Diff for Suspicious Patterns
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR Head
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Scan Added Lines for High-Risk Patterns
+        shell: pwsh
+        run: |
+          $baseRef = "origin/$($env:GITHUB_BASE_REF)"
+          $diffLines = git diff "$baseRef...HEAD" --unified=0 -- '*.ps1' '*.psm1' '*.psd1' '*.json' '*.yaml' '*.yml' |
+            Where-Object { $_ -match '^\+[^+]' }
+
+          if (-not $diffLines) {
+              Write-Host "No PowerShell/config/workflow lines added in this PR."
+              exit 0
+          }
+
+          $rules = @(
+              @{ Name = 'Encoded PowerShell command'; Pattern = '-(EncodedCommand|enc)\b' },
+              @{ Name = 'Dynamic Invoke-Expression'; Pattern = '\b(Invoke-Expression|iex)\b' },
+              @{ Name = 'Defender exclusion/tampering'; Pattern = '(Add-MpPreference.*Exclusion|DisableRealtimeMonitoring|Set-MpPreference\s+.*-Disable)' },
+              @{ Name = 'Discord/Telegram webhook exfiltration'; Pattern = '(discord(app)?\.com/api/webhooks|api\.telegram\.org/bot)' },
+              @{ Name = 'Untrusted remote download-and-exec'; Pattern = '(Net\.WebClient|Invoke-WebRequest|Invoke-RestMethod|curl|wget).*(Invoke-Expression|iex|Start-Process)' }
+          )
+
+          $findings = [System.Collections.Generic.List[string]]::new()
+          foreach ($line in $diffLines) {
+              foreach ($rule in $rules) {
+                  if ($line -match $rule.Pattern) {
+                      $findings.Add("[$($rule.Name)] $line")
+                  }
+              }
+          }
+
+          if ($findings.Count -gt 0) {
+              Write-Host "::error::Suspicious patterns detected in PR diff. Manual security review required:"
+              $findings | ForEach-Object { Write-Host $_ }
+              exit 1
+          }
+
+          Write-Host "PR security scan passed with 0 suspicious additions."
