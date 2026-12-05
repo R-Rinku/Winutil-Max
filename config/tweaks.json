@@ -1945,5 +1945,19 @@
     "Type": "Button",
     "ButtonWidth": "300",
     "link": "https://winutil.rinkurapria.dev/code-reference/tweaks/performance-plans---not-for-laptops/removeultperf"
+  },
+  "WPFTweaksDisableFax": {
+    "Content": "Fax Service - Disable",
+    "Description": "Disables the Windows Fax and Scan service (Fax) to reduce background service overhead if you do not send or receive faxes.",
+    "category": "z__Advanced Tweaks - CAUTION",
+    "panel": "1",
+    "service": [
+      {
+        "Name": "Fax",
+        "StartupType": "Disabled",
+        "OriginalType": "Manual"
+      }
+    ],
+    "link": "https://winutil.rinkurapria.dev/guides/tweaks/"
   }
 }

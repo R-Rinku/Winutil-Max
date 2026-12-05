@@ -393,6 +393,8 @@
             <Setter Property="Margin" Value="{DynamicResource ButtonMargin}"/>
             <Setter Property="Content" Value=""/>
             <Setter Property="FontFamily" Value="{DynamicResource FontFamily}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
@@ -409,7 +411,7 @@
                                 <ContentPresenter
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Margin="10,2,10,2"/>
+                                    Margin="8,2,8,2"/>
                             </Border>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -1084,7 +1086,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- Row 0: Slim Draggable Title Bar with Stranger Things Glowing Pulse -->
-        <Grid Name="WPFTitleBar" Grid.Row="0" Height="30" Background="{DynamicResource MainBackgroundColor}">
+        <Grid Name="WPFTitleBar" Grid.Row="0" Height="34" Background="{DynamicResource MainBackgroundColor}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -1097,6 +1099,8 @@
                            FontFamily="Century Gothic, Segoe UI, Trebuchet MS, Arial"
                            FontWeight="Black"
                            FontSize="13"
+                           Padding="0,1,0,1"
+                           TextTrimming="None"
                            Foreground="#FF2A3A"
                            Background="Transparent"
                            VerticalAlignment="Center"
