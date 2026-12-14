@@ -19178,7 +19178,7 @@ $sync.configs.tweaks = @'
                                     },
     "WPFTweaksLocation":  {
                               "Content":  "Location Tracking - Disable",
-                              "Description":  "Disables Location Tracking.",
+                              "Description":  "Disables Windows Location Tracking and prevents apps and system services from accessing device location.",
                               "category":  "Essential Tweaks",
                               "panel":  "1",
                               "service":  [
@@ -19512,7 +19512,7 @@ $sync.configs.tweaks = @'
                                   },
     "WPFTweaksTelemetry":  {
                                "Content":  "Telemetry - Disable",
-                               "Description":  "Disables Microsoft Telemetry.",
+                               "Description":  "Disables Microsoft Telemetry data collection, diagnostics, and scheduled reporting tasks across Windows.",
                                "category":  "Essential Tweaks",
                                "panel":  "1",
                                "registry":  [
@@ -19647,7 +19647,7 @@ $sync.configs.tweaks = @'
                             },
     "WPFTweaksDisableBitLocker":  {
                                       "Content":  "BitLocker - Disable",
-                                      "Description":  "Disables BitLocker.",
+                                      "Description":  "Disables BitLocker device encryption and automatic drive encryption overhead on supported Windows drives.",
                                       "category":  "Essential Tweaks",
                                       "panel":  "1",
                                       "InvokeScript":  [
@@ -19867,7 +19867,7 @@ $sync.configs.tweaks = @'
                                   },
     "WPFTweaksStorage":  {
                              "Content":  "Storage Sense - Disable",
-                             "Description":  "Storage Sense deletes temp files automatically.",
+                             "Description":  "Enables Windows Storage Sense to automatically clean temporary files and free up disk space on schedule.",
                              "category":  "z__Advanced Tweaks - CAUTION",
                              "panel":  "1",
                              "registry":  [
@@ -19883,7 +19883,7 @@ $sync.configs.tweaks = @'
                          },
     "WPFTweaksWindowsAI":  {
                                "Content":  "Windows AI - Disable And Remove",
-                               "Description":  "Removes and disables all AI features/packages",
+                               "Description":  "Removes and disables built-in Windows AI features, Copilot integrations, and related background packages.",
                                "category":  "z__Advanced Tweaks - CAUTION",
                                "panel":  "1",
                                "registry":  [
@@ -19983,7 +19983,7 @@ $sync.configs.tweaks = @'
                            },
     "WPFTweaksDisableNotifications":  {
                                           "Content":  "System Tray Notifications \u0026 Calendar - Disable",
-                                          "Description":  "Disables all Notifications INCLUDING Calendar.",
+                                          "Description":  "Disables Windows Action Center toast notifications and lock-screen notification banners, including Calendar.",
                                           "category":  "z__Advanced Tweaks - CAUTION",
                                           "panel":  "1",
                                           "registry":  [
@@ -20042,7 +20042,7 @@ $sync.configs.tweaks = @'
                              },
     "WPFTweaksDeleteTempFiles":  {
                                      "Content":  "Temporary Files - Remove",
-                                     "Description":  "Erases TEMP Folders.",
+                                     "Description":  "Clears temporary files from Windows Temp and user AppData Temp folders to reclaim disk space safely.",
                                      "category":  "Essential Tweaks",
                                      "panel":  "1",
                                      "InvokeScript":  [
@@ -20090,7 +20090,7 @@ $sync.configs.tweaks = @'
                         },
     "WPFTweaksDisableIPv6":  {
                                  "Content":  "IPv6 - Disable",
-                                 "Description":  "Disables IPv6.",
+                                 "Description":  "Disables IPv6 protocol binding on network adapters for networks or VPN setups that require IPv4-only routing.",
                                  "category":  "z__Advanced Tweaks - CAUTION",
                                  "panel":  "1",
                                  "registry":  [
@@ -20141,7 +20141,7 @@ $sync.configs.tweaks = @'
                                               },
     "WPFToggleDetailedBSoD":  {
                                   "Content":  "BSoD Verbose Mode",
-                                  "Description":  "Gives more information when you blue screen.",
+                                  "Description":  "Enables detailed stop-code parameters and diagnostic data on Windows Blue Screen (BSoD) crash screens.",
                                   "category":  "Customize Preferences",
                                   "panel":  "2",
                                   "Type":  "Toggle",
@@ -20185,7 +20185,7 @@ $sync.configs.tweaks = @'
                                    },
     "WPFToggleDarkMode":  {
                               "Content":  "Dark Theme for Windows",
-                              "Description":  "Dark Mode for the system and applications.",
+                              "Description":  "Switches both the Windows shell and supported desktop/UWP applications between Dark Mode and Light Mode.",
                               "category":  "Customize Preferences",
                               "panel":  "2",
                               "Type":  "Toggle",
@@ -20241,7 +20241,7 @@ $sync.configs.tweaks = @'
                          },
     "WPFToggleHiddenFiles":  {
                                  "Content":  "File Explorer Hidden Files",
-                                 "Description":  "Reveals hidden files in Explorer.",
+                                 "Description":  "Shows hidden files, folders, and drives inside Windows File Explorer for easier system troubleshooting.",
                                  "category":  "Customize Preferences",
                                  "panel":  "2",
                                  "Type":  "Toggle",
@@ -20265,7 +20265,7 @@ $sync.configs.tweaks = @'
                              },
     "WPFToggleVerboseLogon":  {
                                   "Content":  "Logon Verbose Mode",
-                                  "Description":  "Show detailed messages during startup/shutdown.",
+                                  "Description":  "Displays detailed Windows service and status messages during sign-in, startup, restart, and shutdown.",
                                   "category":  "Customize Preferences",
                                   "panel":  "2",
                                   "Type":  "Toggle",
@@ -20648,7 +20648,7 @@ $sync.configs.tweaks = @'
                                   },
     "WPFToggleTaskbarSearch":  {
                                    "Content":  "Taskbar Search Icon",
-                                   "Description":  "Toggles the Search Button on the Taskbar.",
+                                   "Description":  "Shows or hides the Search box and icon on the Windows Taskbar for a cleaner desktop layout.",
                                    "category":  "Customize Preferences",
                                    "panel":  "2",
                                    "Type":  "Toggle",
@@ -20666,7 +20666,7 @@ $sync.configs.tweaks = @'
                                },
     "WPFToggleTaskView":  {
                               "Content":  "Taskbar Task View Icon",
-                              "Description":  "Toggles the Task View Button in the Taskbar.",
+                              "Description":  "Shows or hides the Task View virtual desktop button on the Windows Taskbar.",
                               "category":  "Customize Preferences",
                               "panel":  "2",
                               "Type":  "Toggle",
