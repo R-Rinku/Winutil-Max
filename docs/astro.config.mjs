@@ -28,6 +28,15 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
 				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://winutil.rinkurapria.dev/social-preview.png' } },
+				{
+					tag: 'script',
+					attrs: {
+						defer: true,
+						src: 'https://api.rinkurapria.dev/u/script.js',
+						'data-host-url': 'https://api.rinkurapria.dev/u',
+						'data-website-id': 'bdd70027-2ed4-4d66-a6fa-0f296359af6b',
+					},
+				},
 			],
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/R-Rinku/winutil-max' },

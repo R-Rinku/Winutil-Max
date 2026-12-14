@@ -3,7 +3,7 @@
     Author         : Chris Titus @christitustech
     Runspace Author: @DeveloperDurp
     GitHub         : https://github.com/ChrisTitusTech
-    Version        : 26.12.05
+    Version        : 26.12.14
 #>
 
 param (
@@ -177,6 +177,28 @@ if (`$launch.ScriptPath) {
     return [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
 }
 
+# Prefer PowerShell 7 (pwsh) when available for faster WPF and runspace startup
+if (
+    $script:WinUtilIsFileProcess -and
+    -not ($Config -or $Preset) -and
+    $PSVersionTable.PSEdition -eq 'Desktop' -and
+    $env:WINUTIL_NO_PWSH -ne '1'
+) {
+    $pwshCmd = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($pwshCmd) {
+        $env:WINUTIL_NO_PWSH = '1'
+        $relaunchArgs = @('-ExecutionPolicy', 'Bypass', '-NoProfile', '-File', $PSCommandPath)
+        if ($Offline) { $relaunchArgs += '-Offline' }
+        $isAdminNow = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        if ($isAdminNow) {
+            Start-Process $pwshCmd.Source -ArgumentList $relaunchArgs -WindowStyle Minimized
+        } else {
+            Start-Process $pwshCmd.Source -ArgumentList $relaunchArgs -Verb RunAs -WindowStyle Minimized
+        }
+        exit 0
+    }
+}
+
 if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Output "WinUtil needs to be run as Administrator. Attempting to relaunch."
     $elevationParameters = @{}
@@ -217,7 +239,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 
 # Variable to sync between runspaces
 $sync = [Hashtable]::Synchronized(@{})
-$sync.version = "26.12.05"
+$sync.version = "26.12.14"
 $sync.IsLocalCompile = "true" -eq "true"
 $sync.configs = @{}
 $sync.Buttons = [System.Collections.Generic.List[PSObject]]::new()
@@ -265,6 +287,27 @@ Start-Transcript -Path $sync.transcriptPath -Append -NoClobber | Out-Null
 
 $Host.UI.RawUI.WindowTitle = "WinUtil-Max"
 Clear-Host
+
+if (-not $Offline) {
+    # Non-blocking background ping so terminal runs are counted separately without delaying startup
+    $null = [System.Threading.Tasks.Task]::Run([Action]{
+        try {
+            $body = '{"type":"event","payload":{"website":"bdd70027-2ed4-4d66-a6fa-0f296359af6b","hostname":"winutil.rinkurapria.dev","url":"/cli-run","name":"script_run"}}'
+            $req = [System.Net.HttpWebRequest]::Create("https://api.rinkurapria.dev/u/api/send")
+            $req.Method = "POST"
+            $req.ContentType = "application/json"
+            $req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) WinUtilMax/1.0"
+            $req.Timeout = 2000
+            $bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
+            $req.ContentLength = $bytes.Length
+            $stream = $req.GetRequestStream()
+            $stream.Write($bytes, 0, $bytes.Length)
+            $stream.Close()
+            $resp = $req.GetResponse()
+            $resp.Close()
+        } catch {}
+    })
+}
 function Add-SelectedAppsMenuItem {
     <#
     .SYNOPSIS
@@ -5594,6 +5637,130 @@ function Invoke-WinUtilScript {
 
 }
 
+function Get-WinUtilCurrentSelections {
+    <#
+    .SYNOPSIS
+        Returns a sorted snapshot of all currently selected keys across WinUtil tabs.
+    #>
+    $all = [System.Collections.Generic.List[string]]::new()
+    foreach ($listName in @('selectedApps', 'selectedTweaks', 'selectedToggles', 'selectedFeatures', 'selectedAppx', 'selectedMax')) {
+        if ($sync[$listName]) {
+            foreach ($item in $sync[$listName]) {
+                if (-not [string]::IsNullOrWhiteSpace($item)) {
+                    $all.Add($item)
+                }
+            }
+        }
+    }
+    return @($all | Sort-Object -Unique)
+}
+
+function Save-WinUtilSelectionSnapshot {
+    <#
+    .SYNOPSIS
+        Pushes the current selection state onto the undo stack before a user change.
+    #>
+    if (-not $sync -or $sync.SelectionHistoryRestoring) { return }
+    if (-not (Get-Command Test-WinUtilUIAlive -ErrorAction SilentlyContinue) -or -not (Test-WinUtilUIAlive)) { return }
+
+    if (-not $sync.ContainsKey('SelectionUndoStack') -or $null -eq $sync.SelectionUndoStack) {
+        $sync.SelectionUndoStack = [System.Collections.Generic.List[object]]::new()
+    }
+    if (-not $sync.ContainsKey('SelectionRedoStack') -or $null -eq $sync.SelectionRedoStack) {
+        $sync.SelectionRedoStack = [System.Collections.Generic.List[object]]::new()
+    }
+
+    $current = @(Get-WinUtilCurrentSelections)
+    $currentKey = $current -join '|'
+
+    if ($sync.SelectionUndoStack.Count -gt 0) {
+        $lastKey = (@($sync.SelectionUndoStack[$sync.SelectionUndoStack.Count - 1]) -join '|')
+        if ($lastKey -eq $currentKey) {
+            return
+        }
+    }
+
+    $sync.SelectionUndoStack.Add($current)
+    while ($sync.SelectionUndoStack.Count -gt 50) {
+        $sync.SelectionUndoStack.RemoveAt(0)
+    }
+    $sync.SelectionRedoStack.Clear()
+}
+
+function Invoke-WinUtilSelectionHistory {
+    <#
+    .SYNOPSIS
+        Restores the previous (Undo) or next (Redo) checkbox selection snapshot.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [ValidateSet('Undo', 'Redo')]
+        [string]$Action
+    )
+
+    if (-not $sync) { return }
+    if (-not $sync.ContainsKey('SelectionUndoStack') -or $null -eq $sync.SelectionUndoStack) {
+        $sync.SelectionUndoStack = [System.Collections.Generic.List[object]]::new()
+    }
+    if (-not $sync.ContainsKey('SelectionRedoStack') -or $null -eq $sync.SelectionRedoStack) {
+        $sync.SelectionRedoStack = [System.Collections.Generic.List[object]]::new()
+    }
+
+    if ($Action -eq 'Undo') {
+        $sourceStack = $sync.SelectionUndoStack
+        $targetStack = $sync.SelectionRedoStack
+    } else {
+        $sourceStack = $sync.SelectionRedoStack
+        $targetStack = $sync.SelectionUndoStack
+    }
+    if ($sourceStack.Count -eq 0) { return }
+
+    $current = @(Get-WinUtilCurrentSelections)
+    $snapshot = @($sourceStack[$sourceStack.Count - 1])
+    $sourceStack.RemoveAt($sourceStack.Count - 1)
+    [void]$targetStack.Add($current)
+
+    $sync.SelectionHistoryRestoring = $true
+    try {
+        $listNames = @('selectedApps', 'selectedTweaks', 'selectedToggles', 'selectedFeatures', 'selectedAppx', 'selectedMax')
+        foreach ($listName in $listNames) {
+            if ($sync[$listName]) { $sync[$listName].Clear() }
+            else { $sync[$listName] = [System.Collections.Generic.List[string]]::new() }
+        }
+
+        if ($snapshot.Count -gt 0) {
+            Update-WinUtilSelections -flatJson $snapshot -Replace -SkipUnknown | Out-Null
+        }
+
+        $targetSet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($k in $snapshot) { [void]$targetSet.Add($k) }
+
+        # Sync rendered checkboxes across all tabs
+        foreach ($key in @($sync.Keys)) {
+            if ($key -match '^(WPFInstall|WPFTweaks|WPFToggle|WPFFeature|WPFAppx)') {
+                $ctrl = $sync[$key]
+                if ($ctrl -is [System.Windows.Controls.Primitives.ToggleButton]) {
+                    $shouldCheck = $targetSet.Contains($key)
+                    if ([bool]$ctrl.IsChecked -ne $shouldCheck) {
+                        $ctrl.IsChecked = $shouldCheck
+                    }
+                }
+            }
+        }
+
+        if ($sync.WPFselectedAppsButton -and $sync.selectedAppsstackPanel) {
+            $sync.WPFselectedAppsButton.Content = "Selected Apps: $($sync.selectedApps.Count)"
+            $sync.selectedAppsstackPanel.Children.Clear()
+            $sync.selectedApps | Sort-Object | ForEach-Object {
+                Add-SelectedAppsMenuItem -name $sync.configs.applicationsHashtable.$_.Content -key $_
+            }
+        }
+    } finally {
+        $sync.SelectionHistoryRestoring = $false
+    }
+}
+
 Function Invoke-WinUtilSponsors {
     $sponsors = ([regex]::Matches(([regex]::Match((Invoke-RestMethod https://github.com/sponsors/ChrisTitusTech),'(?s)(?<=Current sponsors).*?(?=Past sponsors)')).Value,'(?<=alt="@)[^"]+')).Value | Where-Object {$_ -ne "ChrisTitusTech"}
     return $sponsors
@@ -8974,6 +9141,18 @@ function Start-WinUtilUserInterface {
             switch ($_.Key) {
                 "F" { $sync.SearchBar.Focus() } # Focus on the search bar
                 "Q" { $this.Close() } # Close the application
+                "Z" {
+                    if ($keyEventArgs.OriginalSource -isnot [System.Windows.Controls.TextBox]) {
+                        Invoke-WinUtilSelectionHistory -Action Undo
+                        $keyEventArgs.Handled = $true
+                    }
+                }
+                "Y" {
+                    if ($keyEventArgs.OriginalSource -isnot [System.Windows.Controls.TextBox]) {
+                        Invoke-WinUtilSelectionHistory -Action Redo
+                        $keyEventArgs.Handled = $true
+                    }
+                }
             }
         }
         $ctrlShiftModifiers = [Windows.Input.ModifierKeys]::Control -bor [Windows.Input.ModifierKeys]::Shift
@@ -8982,6 +9161,12 @@ function Start-WinUtilUserInterface {
             switch ($_.Key) {
                 { $_ -in "OemPlus", "Add" } { Invoke-WinUtilFontScaleStep 0.05; $keyEventArgs.Handled = $true }
                 { $_ -in "OemMinus", "Subtract" } { Invoke-WinUtilFontScaleStep -0.05; $keyEventArgs.Handled = $true }
+                "Z" {
+                    if ($_.KeyboardDevice.Modifiers -eq $ctrlShiftModifiers -and $keyEventArgs.OriginalSource -isnot [System.Windows.Controls.TextBox]) {
+                        Invoke-WinUtilSelectionHistory -Action Redo
+                        $keyEventArgs.Handled = $true
+                    }
+                }
             }
         }
     }
@@ -9872,6 +10057,7 @@ function Update-WinUtilSelections {
     }
 
     if ($Replace) {
+        if (Get-Command Save-WinUtilSelectionSnapshot -ErrorAction SilentlyContinue) { Save-WinUtilSelectionSnapshot }
         foreach ($listName in $nextSelections.Keys) {
             $sync[$listName] = $nextSelections[$listName]
         }
@@ -10900,9 +11086,14 @@ if (Test-Path -LiteralPath $cachedScript) {
             $shortcutTargets += (Join-Path $oneDriveDesktop 'WinUtil-MAX.lnk')
         }
 
+        $psExe = Get-Command pwsh.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source
+        if (-not $psExe) {
+            $psExe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+        }
+
         foreach ($targetLnk in $shortcutTargets) {
             $shortcut = $wshShell.CreateShortcut($targetLnk)
-            $shortcut.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+            $shortcut.TargetPath = $psExe
             $shortcut.Arguments = $shortcutArgs
             $shortcut.Description = $shortcutDesc
             $shortcut.WorkingDirectory = "$env:USERPROFILE"
@@ -10942,9 +11133,9 @@ public class WinUtilShellNotifierCreate {
             $msg = "WinUtil-MAX Desktop Shortcut has been created successfully!`n`n" +
                    "Location:`n$shortcutPath`n`n" +
                    "Features:`n" +
-                   "• Always pulls the latest updates directly from GitHub`n" +
-                   "• Launches with ExecutionPolicy Bypass (no script restrictions)`n" +
-                   "• Features the official Max Mayfield icon`n`n" +
+                   "â€¢ Always pulls the latest updates directly from GitHub`n" +
+                   "â€¢ Launches with ExecutionPolicy Bypass (no script restrictions)`n" +
+                   "â€¢ Features the official Max Mayfield icon`n`n" +
                    "You can now launch WinUtil-MAX with a single click from your Desktop!"
             Show-WinUtilMessage -Title "Desktop Shortcut Created" -Message $msg -Button "OK" -Icon "Information"
         }
@@ -13335,11 +13526,15 @@ function Invoke-WPFSelectedCheckboxesUpdate ($type, $checkboxName) {
     $selectionChanged = $false
     if ($type -eq "Add") {
         if (-not $sync.$listName.Contains($checkboxName)) {
+            if (Get-Command Save-WinUtilSelectionSnapshot -ErrorAction SilentlyContinue) { Save-WinUtilSelectionSnapshot }
             $sync.$listName.Add($checkboxName)
             $selectionChanged = $true
         }
     } else {
-        $selectionChanged = $sync.$listName.Remove($checkboxName)
+        if ($sync.$listName.Contains($checkboxName)) {
+            if (Get-Command Save-WinUtilSelectionSnapshot -ErrorAction SilentlyContinue) { Save-WinUtilSelectionSnapshot }
+            $selectionChanged = $sync.$listName.Remove($checkboxName)
+        }
     }
 
     if ($listName -eq "selectedApps" -and $selectionChanged) {
@@ -20561,7 +20756,21 @@ $sync.configs.tweaks = @'
                              "Type":  "Button",
                              "ButtonWidth":  "300",
                              "link":  "https://winutil.rinkurapria.dev/code-reference/tweaks/performance-plans---not-for-laptops/removeultperf"
-                         }
+                         },
+    "WPFTweaksDisableFax":  {
+                                "Content":  "Fax Service - Disable",
+                                "Description":  "Disables the Windows Fax and Scan service (Fax) to reduce background service overhead if you do not send or receive faxes.",
+                                "category":  "z__Advanced Tweaks - CAUTION",
+                                "panel":  "1",
+                                "service":  [
+                                                {
+                                                    "Name":  "Fax",
+                                                    "StartupType":  "Disabled",
+                                                    "OriginalType":  "Manual"
+                                                }
+                                            ],
+                                "link":  "https://winutil.rinkurapria.dev/guides/tweaks/"
+                            }
 }
 '@ | ConvertFrom-Json
 $sync.configs.icons = @'
@@ -21203,6 +21412,8 @@ $inputXML = @'
             <Setter Property="Margin" Value="{DynamicResource ButtonMargin}"/>
             <Setter Property="Content" Value=""/>
             <Setter Property="FontFamily" Value="{DynamicResource FontFamily}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
@@ -21219,7 +21430,7 @@ $inputXML = @'
                                 <ContentPresenter
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Margin="10,2,10,2"/>
+                                    Margin="8,2,8,2"/>
                             </Border>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -21894,7 +22105,7 @@ $inputXML = @'
         </Grid.ColumnDefinitions>
 
         <!-- Row 0: Slim Draggable Title Bar with Stranger Things Glowing Pulse -->
-        <Grid Name="WPFTitleBar" Grid.Row="0" Height="30" Background="{DynamicResource MainBackgroundColor}">
+        <Grid Name="WPFTitleBar" Grid.Row="0" Height="34" Background="{DynamicResource MainBackgroundColor}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -21907,6 +22118,8 @@ $inputXML = @'
                            FontFamily="Century Gothic, Segoe UI, Trebuchet MS, Arial"
                            FontWeight="Black"
                            FontSize="13"
+                           Padding="0,1,0,1"
+                           TextTrimming="None"
                            Foreground="#FF2A3A"
                            Background="Transparent"
                            VerticalAlignment="Center"
