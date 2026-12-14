@@ -30,6 +30,22 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://winutil.rinkurapria.dev/social-preview.png' } },
 				{
 					tag: 'script',
+					attrs: { type: 'application/ld+json' },
+					content: JSON.stringify({
+						'@context': 'https://schema.org',
+						'@type': 'WebSite',
+						name: 'WinUtil-MAX',
+						url: 'https://winutil.rinkurapria.dev',
+						description: 'Free open-source WinUtil Pro alternative for Windows 10 and 11 setup, debloat, custom ISO creation, dual-boot BitLocker, and OneDrive exclusions.',
+						publisher: {
+							'@type': 'Person',
+							name: 'Rinku Rapria',
+							url: 'https://www.rinkurapria.dev',
+						},
+					}),
+				},
+				{
+					tag: 'script',
 					attrs: {
 						defer: true,
 						src: 'https://api.rinkurapria.dev/u/script.js',
