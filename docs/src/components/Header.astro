@@ -117,6 +117,36 @@ const { hasSidebar } = Astro.locals.starlightRoute;
 		.mobile-actions {
 			align-items: center;
 			gap: 0.75rem;
+			flex: 1;
+			min-width: 0;
+		}
+
+		.mobile-actions :global(site-search) {
+			flex: 1;
+			max-width: 460px;
+		}
+
+		.mobile-actions :global(site-search button[data-open-modal]) {
+			width: 100%;
+			min-width: 240px;
+			max-width: 460px;
+			justify-content: space-between;
+			border-radius: 10px;
+			border-color: var(--wu-border);
+			background: var(--wu-surface);
+			transition: border-color 0.2s var(--wu-ease), box-shadow 0.2s var(--wu-ease);
+		}
+
+		.mobile-actions :global(site-search button[data-open-modal]:hover) {
+			border-color: var(--wu-accent-border);
+			box-shadow: 0 0 0 3px var(--wu-accent-soft);
+		}
+
+		:global(:root[data-theme='light']) .title-wrapper :global(.site-title) {
+			background: #0D111A;
+			padding: 0.28rem 0.65rem;
+			border-radius: 10px;
+			border: 1px solid rgba(15, 23, 42, 0.12);
 		}
 
 		.right-group,

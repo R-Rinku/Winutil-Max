@@ -8,11 +8,18 @@ import { Icon } from '@astrojs/starlight/components';
 		// Apply the resolved theme to <html> immediately, before paint, to avoid a flash of the wrong theme.
 		const storedTheme =
 			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
-		const theme = storedTheme || 'dark';
-		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		const resolveTheme = (value) => {
+			if (value === 'light' || value === 'dark') return value;
+			if (value === 'auto') {
+				return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+			}
+			return 'dark';
+		};
+		document.documentElement.dataset.theme = resolveTheme(storedTheme);
 		// Re-syncs each theme-select picker's icon + value after the visitor changes theme.
 		return {
-			updatePickers(theme = storedTheme || 'auto') {
+			updatePickers(theme = storedTheme || 'dark') {
+				document.documentElement.dataset.theme = resolveTheme(theme);
 				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
 					const select = picker.querySelector('select');
 					if (select) select.value = theme;

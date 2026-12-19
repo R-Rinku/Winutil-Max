@@ -15,20 +15,24 @@ if (image && 'file' in image) heroImage = image.file;
 <section class="wu-hero">
 	<div class="wu-hero-aurora" aria-hidden="true"></div>
 	<div class="wu-hero-inner">
-		{/* Left Column: Eyebrow, gradient headline, copyable CLI pill, Signal Green CTA */}
+		{/* Left Column: Headline, copyable CLI pill, Crimson CTA */}
 		<div class="wu-hero-copy">
-			{heroEyebrow && <span class="wu-eyebrow">{heroEyebrow}</span>}
 			<h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
 			{tagline && <p class="wu-hero-tagline" set:html={tagline} />}
 
 			<div class="wu-hero-cli">
+				<div class="wu-channel-tabs" role="tablist" aria-label="Release Channel">
+					<button type="button" class="wu-channel-pill" role="tab" aria-selected="true" data-channel-cmd='irm "https://rinkurapria.dev/win" | iex'>Stable (/win)</button>
+					<button type="button" class="wu-channel-pill" role="tab" aria-selected="false" data-channel-cmd='irm "https://rinkurapria.dev/windev" | iex'>Beta (/windev)</button>
+				</div>
 				<div class="wu-cli-box">
 					<div class="wu-cli-cmd">
 						<span class="wu-cli-prompt">PS&gt;</span>
-						<code>irm "https://rinkurapria.dev/win" | iex</code>
+						<code id="wu-hero-cli-code">irm "https://rinkurapria.dev/win" | iex</code>
 					</div>
 					<button
 						type="button"
+						id="wu-hero-cli-copy"
 						class="wu-cli-copy"
 						data-copy-text='irm "https://rinkurapria.dev/win" | iex'
 						aria-label="Copy PowerShell launch command"
@@ -72,6 +76,21 @@ if (image && 'file' in image) heroImage = image.file;
 
 <script>
 	document.addEventListener('click', async (event) => {
+		const channelBtn = (event.target as HTMLElement)?.closest<HTMLButtonElement>('.wu-channel-pill');
+		if (channelBtn) {
+			const cmd = channelBtn.dataset.channelCmd;
+			const codeEl = document.getElementById('wu-hero-cli-code');
+			const copyEl = document.getElementById('wu-hero-cli-copy') as HTMLButtonElement | null;
+			if (cmd && codeEl && copyEl) {
+				codeEl.textContent = cmd;
+				copyEl.dataset.copyText = cmd;
+				document.querySelectorAll('.wu-channel-pill').forEach((el) => {
+					el.setAttribute('aria-selected', String(el === channelBtn));
+				});
+			}
+			return;
+		}
+
 		const btn = (event.target as HTMLElement)?.closest<HTMLButtonElement>('.wu-cli-copy');
 		if (!btn) return;
 		const text = btn.dataset.copyText;
@@ -112,15 +131,23 @@ if (image && 'file' in image) heroImage = image.file;
 			overflow: hidden;
 		}
 
-		/* Doppler radial aurora glow behind hero screenshot */
+		/* Subtle WinUtil-MAX crimson & blue ambient glow behind hero screenshot */
 		.wu-hero-aurora {
 			position: absolute;
 			inset: 0;
 			background:
-				radial-gradient(ellipse 45% 55% at 72% 45%, rgba(107, 19, 245, 0.22) 0%, transparent 70%),
-				radial-gradient(ellipse 35% 40% at 62% 35%, rgba(255, 158, 250, 0.1) 0%, transparent 70%);
+				radial-gradient(ellipse 46% 52% at 74% 46%, var(--wu-accent-soft) 0%, transparent 72%),
+				radial-gradient(ellipse 34% 38% at 60% 34%, rgba(96, 165, 250, 0.09) 0%, transparent 70%);
 			pointer-events: none;
 			z-index: 0;
+		}
+
+		.wu-hero-copy {
+			min-width: 0;
+		}
+
+		.wu-hero-media {
+			min-width: 0;
 		}
 
 		.wu-hero-inner {
@@ -178,13 +205,51 @@ if (image && 'file' in image) heroImage = image.file;
 			margin-top: 1.35rem;
 		}
 
+		.wu-channel-tabs {
+			display: inline-flex;
+			gap: 0.35rem;
+			margin-bottom: 0.55rem;
+			padding: 0.22rem;
+			border-radius: 9999px;
+			background: var(--wu-surface);
+			border: 1px solid var(--wu-border);
+		}
+
+		.wu-channel-pill {
+			border: 0;
+			background: transparent;
+			color: var(--wu-text-muted);
+			font-size: 0.76rem;
+			font-weight: 600;
+			padding: 0.28rem 0.75rem;
+			border-radius: 9999px;
+			cursor: pointer;
+			transition: background-color 0.18s var(--wu-ease), color 0.18s var(--wu-ease);
+		}
+
+		.wu-channel-pill[aria-selected='true'] {
+			background: var(--wu-accent-strong);
+			color: #ffffff;
+		}
+
 		.wu-window {
 			width: 100%;
-			border-radius: 20px;
-			border: 1px solid rgba(229, 231, 235, 0.16);
-			background: var(--color-shadow-plum);
-			box-shadow: 0 0 60px rgba(185, 151, 255, 0.16);
+			border-radius: 16px;
+			border: 1px solid var(--wu-border);
+			background: var(--wu-surface);
+			box-shadow: var(--wu-shadow-card);
 			overflow: hidden;
+			transition: border-color 0.25s var(--wu-ease), box-shadow 0.25s var(--wu-ease), transform 0.25s var(--wu-ease);
+		}
+
+		.wu-window:hover {
+			transform: translateY(-3px);
+			border-color: var(--wu-accent-border);
+			box-shadow: 0 24px 56px rgba(225, 29, 72, 0.14), var(--wu-shadow-card);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.wu-window, .wu-window:hover { transform: none; transition: none; }
 		}
 
 		.wu-window-bar {
@@ -192,14 +257,14 @@ if (image && 'file' in image) heroImage = image.file;
 			align-items: center;
 			justify-content: space-between;
 			padding: 0.6rem 1rem;
-			border-bottom: 1px solid rgba(229, 231, 235, 0.12);
-			background: rgba(28, 22, 36, 0.75);
+			border-bottom: 1px solid var(--wu-border-subtle);
+			background: var(--wu-surface-elevated);
 		}
 
 		.wu-window-title {
 			font-size: 0.76rem;
 			font-weight: 500;
-			color: var(--color-ash-veil);
+			color: var(--wu-text-secondary);
 		}
 
 		.wu-window-badge {
@@ -207,9 +272,9 @@ if (image && 'file' in image) heroImage = image.file;
 			font-weight: 600;
 			padding: 0.15rem 0.55rem;
 			border-radius: 9999px;
-			background: rgba(185, 151, 255, 0.14);
-			color: var(--color-lavender-spark);
-			border: 1px solid rgba(185, 151, 255, 0.3);
+			background: var(--wu-accent-soft);
+			color: var(--wu-accent);
+			border: 1px solid var(--wu-accent-border);
 		}
 
 		.wu-window :global(img) {
