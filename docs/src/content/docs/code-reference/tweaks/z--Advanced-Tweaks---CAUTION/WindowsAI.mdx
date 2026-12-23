@@ -1,17 +1,17 @@
 ---
 title: "Windows AI - Disable And Remove"
-description: "Removes and disables all AI features/packages"
+description: "Removes and disables built-in Windows AI features, Copilot integrations, and related background packages."
 editUrl: false
 ---
 
 :::note
-This page is generated from [`config/tweaks.json`](https://github.com/ChrisTitusTech/winutil/blob/main/config/tweaks.json). Do not edit this page directly.
+This page is generated from [`config/tweaks.json`](https://github.com/R-Rinku/Winutil-Max/blob/main/config/tweaks.json). Do not edit this page directly.
 :::
 
 ```json title="config/tweaks.json"
   "WPFTweaksWindowsAI": {
     "Content": "Windows AI - Disable And Remove",
-    "Description": "Removes and disables all AI features/packages",
+    "Description": "Removes and disables built-in Windows AI features, Copilot integrations, and related background packages.",
     "category": "z__Advanced Tweaks - CAUTION",
     "panel": "1",
     "registry": [
@@ -45,7 +45,7 @@ This page is generated from [`config/tweaks.json`](https://github.com/ChrisTitus
           Remove-AppxPackage $Appx
       }
 
-      Set-Service -Name WSAIFabricSvc -StartupType Disabled
+      if (Get-Service -Name WSAIFabricSvc -ErrorAction SilentlyContinue) { Set-Service -Name WSAIFabricSvc -StartupType Disabled }
       Disable-WindowsOptionalFeature -FeatureName Recall -Online -NoRestart
 
       Write-Host \"Windows AI Disabled\"

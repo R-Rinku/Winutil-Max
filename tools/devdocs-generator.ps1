@@ -98,7 +98,7 @@ function Get-GeneratedFromNote {
         [string]$SourceRelativePath
     )
 
-    $githubUrl = "https://github.com/ChrisTitusTech/winutil/blob/main/$SourceRelativePath"
+    $githubUrl = "https://github.com/R-Rinku/Winutil-Max/blob/main/$SourceRelativePath"
     $note  = ":::note`r`n"
     $note += "This page is generated from [``$SourceRelativePath``]($githubUrl). Do not edit this page directly.`r`n"
     $note += ":::`r`n`r`n"
@@ -243,7 +243,7 @@ function Add-LinkAttributeToJson {
         }
     }
 
-    Set-Content -Path $JsonFilePath -Value $lines -Encoding utf8
+    [System.IO.File]::WriteAllLines($JsonFilePath, $lines, [System.Text.UTF8Encoding]::new($false))
 }
 
 # ==============================================================================
@@ -261,7 +261,7 @@ $publicFunctionsDir  = "$repoRoot/functions/public"
 $privateFunctionsDir = "$repoRoot/functions/private"
 
 $itemnametocut = 'WPF(WinUtil|Toggle|Features?|Tweaks?|Panel|Fix(es)?)?'
-$baseUrl       = "https://winutil.christitus.com"
+$baseUrl       = "https://winutil.rinkurapria.dev"
 
 # Categories with generated docs
 $documentedCategories = @(
@@ -374,7 +374,7 @@ foreach ($itemName in $tweakNames) {
         }
     }
 
-    Set-Content -Path $filename -Value $content -Encoding utf8 -NoNewline
+    [System.IO.File]::WriteAllText($filename, $content, [System.Text.UTF8Encoding]::new($false))
 
     $percent = [Math]::Min(70, 50 + [int](($tweakCount / $totalTweaks) * 20))
     Update-Progress "Generating tweak documentation ($tweakCount/$totalTweaks)" $percent
@@ -427,7 +427,7 @@ foreach ($itemName in $featureNames) {
         }
     }
 
-    Set-Content -Path $filename -Value $content -Encoding utf8 -NoNewline
+    [System.IO.File]::WriteAllText($filename, $content, [System.Text.UTF8Encoding]::new($false))
 
     $percent = [Math]::Min(90, 70 + [int](($featureCount / $totalFeatures) * 20))
     Update-Progress "Generating feature documentation ($featureCount/$totalFeatures)" $percent
