@@ -287,24 +287,3 @@ Start-Transcript -Path $sync.transcriptPath -Append -NoClobber | Out-Null
 
 $Host.UI.RawUI.WindowTitle = "WinUtil-Max"
 Clear-Host
-
-if (-not $Offline) {
-    # Non-blocking background ping so terminal runs are counted separately without delaying startup
-    $null = [System.Threading.Tasks.Task]::Run([Action]{
-        try {
-            $body = '{"type":"event","payload":{"website":"bdd70027-2ed4-4d66-a6fa-0f296359af6b","hostname":"winutil.rinkurapria.dev","url":"/cli-run","name":"script_run"}}'
-            $req = [System.Net.HttpWebRequest]::Create("https://api.rinkurapria.dev/u/api/send")
-            $req.Method = "POST"
-            $req.ContentType = "application/json"
-            $req.UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) WinUtilMax/1.0"
-            $req.Timeout = 2000
-            $bytes = [System.Text.Encoding]::UTF8.GetBytes($body)
-            $req.ContentLength = $bytes.Length
-            $stream = $req.GetRequestStream()
-            $stream.Write($bytes, 0, $bytes.Length)
-            $stream.Close()
-            $resp = $req.GetResponse()
-            $resp.Close()
-        } catch {}
-    })
-}
